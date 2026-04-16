@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Україна">
+<meta name="theme-color" content="#111113">
+<title>Україна — Apprendre l'ukrainien</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#111113;--surf:#1c1c1f;--surf2:#28282c;--surf3:#323236;
+  --acc:#f5c842;--acc2:#6c63ff;--acc3:#3ecf8e;--acc4:#f0924a;
+  --text:#ececec;--muted:#888;--danger:#e05a5a;
+  --brd:rgba(255,255,255,0.06);
+  --safe-top:env(safe-area-inset-top);
+  --safe-bot:env(safe-area-inset-bottom);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);overscroll-behavior:none;font-size:14px;line-height:1.5;}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+.topbar{padding:calc(var(--safe-top) + 10px) 16px 10px;background:var(--bg);border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.brand{font-size:17px;font-weight:600;letter-spacing:-.3px;color:var(--text);}
+.brand span{color:var(--acc);}
+.xp-wrap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+.xp-track{width:56px;height:4px;background:var(--surf2);border-radius:2px;overflow:hidden;}
+.xp-fill{height:100%;background:var(--acc);border-radius:2px;transition:width .4s;}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.page{display:none;padding:16px;padding-bottom:calc(var(--safe-bot) + 76px);}
+.page.on{display:block;}
+.bottomnav{flex-shrink:0;display:flex;background:var(--surf);border-top:1px solid var(--brd);padding-bottom:var(--safe-bot);}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 2px 7px;cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;transition:color .15s;}
+.bnav-item.on{color:var(--acc2);}
+.bnav-ico{font-size:20px;margin-bottom:2px;line-height:1;}
+.bnav-lbl{font-size:9px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;}
+
+/* COMMON */
+.section-title{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;margin-top:20px;}
+.section-title:first-child{margin-top:0;}
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.pills::-webkit-scrollbar{display:none;}
+.pill{flex-shrink:0;padding:5px 12px;border-radius:20px;border:1px solid var(--brd);cursor:pointer;font-size:12px;font-weight:500;color:var(--muted);background:transparent;font-family:'Inter',sans-serif;}
+.pill.on{background:var(--acc2);border-color:var(--acc2);color:#fff;}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;letter-spacing:.3px;}
+.tag-a1{background:rgba(62,207,142,.12);color:var(--acc3);}
+.tag-a2{background:rgba(108,99,255,.12);color:var(--acc2);}
+.tag-b1{background:rgba(245,200,66,.12);color:var(--acc);}
+.tag-b2{background:rgba(224,90,90,.12);color:var(--danger);}
+
+/* HOME */
+.hero{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.hero-flag{font-size:28px;}
+.hero-info{flex:1;}
+.hero-info h2{font-size:16px;font-weight:600;margin-bottom:2px;}
+.hero-info p{font-size:12px;color:var(--muted);}
+.hero-kc{text-align:right;font-size:12px;color:var(--muted);line-height:1.6;}
+.hero-kc strong{display:block;font-size:20px;font-weight:600;color:var(--acc);}
+.pbar{height:4px;background:var(--surf2);border-radius:2px;overflow:hidden;}
+.pfill{height:100%;background:var(--acc);border-radius:2px;transition:width .5s;}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.mcard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:14px;cursor:pointer;transition:opacity .15s;position:relative;overflow:hidden;}
+.mcard:active{opacity:.7;}
+.mcard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.mcard-ico{font-size:20px;}
+.mcard-badge{font-size:10px;font-weight:600;color:var(--muted);background:var(--surf2);padding:2px 7px;border-radius:6px;}
+.mcard-ttl{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.mcard-sub{font-size:11px;color:var(--muted);}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.scard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:12px;text-align:center;}
+.snum{font-size:22px;font-weight:600;color:var(--text);}
+.slbl{font-size:10px;font-weight:500;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.3px;}
+
+/* VOCAB */
+.hrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.hrow-title{font-size:15px;font-weight:600;}
+.hrow-sub{font-size:12px;color:var(--muted);}
+.vlist{display:flex;flex-direction:column;gap:6px;}
+.wcard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .15s;}
+.wcard.known{border-color:rgba(62,207,142,.4);}
+.wcard:active{opacity:.7;}
+.wleft{flex:1;min-width:0;}
+.wua{font-size:16px;font-weight:500;color:var(--text);margin-bottom:1px;}
+.wtr{font-size:11px;color:var(--acc);font-style:italic;margin-bottom:3px;}
+.wfr{font-size:12px;color:var(--muted);}
+.wchk{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.wcard.known .wchk{background:var(--acc3);border-color:var(--acc3);color:#fff;}
+
+/* QUIZ */
+.qprog{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.qbar{flex:1;height:3px;background:var(--surf2);border-radius:2px;overflow:hidden;}
+.qbf{height:100%;background:var(--acc2);border-radius:2px;transition:width .4s;}
+.qnum{font-size:11px;color:var(--muted);font-weight:500;}
+.qscore{font-size:11px;color:var(--acc3);font-weight:600;}
+.qcard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:24px 16px;margin-bottom:14px;text-align:center;}
+.qbadge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;border-radius:6px;background:rgba(108,99,255,.12);color:var(--acc2);margin-bottom:14px;}
+.qq{font-size:26px;font-weight:600;margin-bottom:6px;line-height:1.2;}
+.qhint{font-size:12px;color:var(--muted);font-style:italic;}
+.qopts{display:flex;flex-direction:column;gap:7px;}
+.qopt{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:13px 16px;cursor:pointer;font-size:13px;font-weight:500;text-align:left;color:var(--text);font-family:'Inter',sans-serif;width:100%;transition:border-color .15s;}
+.qopt:active{opacity:.7;}
+.qopt.ok{border-color:var(--acc3);background:rgba(62,207,142,.08);color:var(--acc3);}
+.qopt.no{border-color:var(--danger);background:rgba(224,90,90,.08);color:var(--danger);}
+.qfb{text-align:center;padding:11px;border-radius:var(--radius);margin:10px 0;font-size:12px;font-weight:500;display:none;}
+.qfb.show{display:block;}
+.qfb.g{background:rgba(62,207,142,.1);color:var(--acc3);}
+.qfb.b{background:rgba(224,90,90,.1);color:var(--danger);}
+.qnext-btn{width:100%;padding:13px;border-radius:var(--radius);border:none;background:var(--acc2);color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:none;margin-top:6px;}
+.qnext-btn.show{display:block;}
+.qnext-btn:active{opacity:.8;}
+.qres{text-align:center;padding:32px 16px;}
+.rsc{font-size:52px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.rsc span{color:var(--muted);font-size:28px;font-weight:400;}
+.rmsg{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.btn-outline{padding:11px 28px;border-radius:var(--radius);border:1px solid var(--brd);background:transparent;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;}
+.btn-outline:active{background:var(--surf2);}
+
+/* ANKI */
+.anki-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.ast{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:12px;text-align:center;}
+.astn{font-size:20px;font-weight:600;color:var(--text);}
+.astl{font-size:10px;font-weight:500;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.3px;}
+.anki-card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:32px 20px;text-align:center;cursor:pointer;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:12px;}
+.anki-card:active{opacity:.8;}
+.anki-ua{font-size:34px;font-weight:600;color:var(--text);}
+.anki-tr{font-size:12px;color:var(--acc);font-style:italic;margin-top:6px;}
+.anki-back{display:none;margin-top:14px;border-top:1px solid var(--brd);padding-top:14px;width:100%;}
+.anki-back.show{display:block;}
+.anki-fr{font-size:20px;font-weight:500;color:var(--text);}
+.anki-cat{font-size:11px;color:var(--muted);margin-top:6px;}
+.anki-hint{text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px;}
+.anki-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;display:none;}
+.anki-btns.show{display:grid;}
+.anki-btn{padding:11px 4px;border-radius:var(--radius);border:none;cursor:pointer;font-size:11px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.2px;}
+.anki-btn:active{filter:brightness(1.3);}
+.anki-btn.again{background:rgba(224,90,90,.15);color:var(--danger);}
+.anki-btn.hard{background:rgba(245,200,66,.15);color:var(--acc);}
+.anki-btn.good{background:rgba(62,207,142,.15);color:var(--acc3);}
+.anki-btn.easy{background:rgba(108,99,255,.15);color:var(--acc2);}
+.anki-queue{font-size:11px;color:var(--muted);text-align:center;font-weight:500;}
+.anki-done{text-align:center;padding:40px 20px;}
+.anki-done h3{font-size:18px;font-weight:600;margin-bottom:8px;}
+
+/* PHRASES */
+.phr-list{display:flex;flex-direction:column;gap:6px;}
+.phr-card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:14px;cursor:pointer;}
+.phr-card:active{opacity:.7;}
+.phr-card.open{border-color:rgba(245,200,66,.3);}
+.phr-ua{font-size:15px;font-weight:500;margin-bottom:3px;}
+.phr-tr{font-size:11px;color:var(--acc);font-style:italic;margin-bottom:4px;}
+.phr-fr{font-size:12px;color:var(--muted);}
+.phr-note{font-size:11px;color:var(--acc2);margin-top:10px;padding-top:10px;border-top:1px solid var(--brd);display:none;font-weight:500;}
+.phr-card.open .phr-note{display:block;}
+
+/* CONJ */
+.verb-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.verb-scroll::-webkit-scrollbar{display:none;}
+.vbtn{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1px solid var(--brd);cursor:pointer;font-size:12px;font-weight:500;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;}
+.vbtn.on{background:var(--acc2);border-color:var(--acc2);color:#fff;}
+.conj-wrap{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);overflow:hidden;}
+.conj-head{padding:14px;border-bottom:1px solid var(--brd);display:flex;align-items:baseline;gap:8px;}
+.conj-head h3{font-size:18px;font-weight:600;}
+.conj-head span{font-size:12px;color:var(--muted);}
+.conj-table{width:100%;border-collapse:collapse;}
+.conj-table td{padding:10px 14px;border-bottom:1px solid var(--brd);vertical-align:top;}
+.conj-table tr:last-child td{border-bottom:none;}
+.cpro{font-size:12px;color:var(--muted);font-weight:500;padding-right:8px;white-space:nowrap;}
+.cua{font-size:15px;font-weight:500;color:var(--text);}
+.ctr{font-size:11px;color:var(--acc);font-style:italic;margin-top:2px;}
+.conj-note{padding:12px 14px;font-size:11px;color:var(--acc2);border-top:1px solid var(--brd);font-weight:500;}
+
+/* ALPHA */
+.agrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px;}
+.acard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:10px 4px;text-align:center;cursor:pointer;}
+.acard:active{opacity:.7;}
+.acard.sel{border-color:var(--acc);background:rgba(245,200,66,.06);}
+.aletter{font-size:22px;font-weight:600;color:var(--text);}
+.atrans{font-size:10px;color:var(--muted);margin-top:2px;font-weight:500;}
+.adetail{background:var(--surf);border:1px solid var(--brd);border-radius:var(--radius);padding:16px;display:none;}
+.adetail.show{display:block;}
+.abig{font-size:56px;font-weight:700;color:var(--text);line-height:1;}
+.aex{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--brd);}
+.aex:last-child{border-bottom:none;}
+.aex-ua{font-size:14px;font-weight:500;min-width:75px;}
+.aex-tr{font-size:11px;color:var(--acc);font-style:italic;min-width:65px;}
+.aex-fr{font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <div class="brand">Укр<span>айна</span></div>
+  <div class="xp-wrap">
+    <span id="xp-lbl">0 XP</span>
+    <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- HOME -->
+  <div class="page on" id="page-home">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="hero-flag">🇺🇦</div>
+        <div class="hero-info">
+          <h2>Niveau A1 → Objectif B2</h2>
+          <p>Progression globale</p>
+          <div class="pbar" style="margin-top:6px"><div class="pfill" id="gp" style="width:5%"></div></div>
+        </div>
+        <div class="hero-kc"><strong id="kc">0</strong>mots appris</div>
+      </div>
+    </div>
+    <div class="section-title">Modules</div>
+    <div class="cards2">
+      <div class="mcard" onclick="go('vocab')">
+        <div class="mcard-top"><div class="mcard-ico">📚</div><div class="mcard-badge">300+ mots</div></div>
+        <div class="mcard-ttl">Vocabulaire</div><div class="mcard-sub">A1 → B2 par thème</div>
+      </div>
+      <div class="mcard" onclick="go('quiz')">
+        <div class="mcard-top"><div class="mcard-ico">⚡</div><div class="mcard-badge">Pratique</div></div>
+        <div class="mcard-ttl">Quiz</div><div class="mcard-sub">10 questions</div>
+      </div>
+      <div class="mcard" onclick="go('anki')">
+        <div class="mcard-top"><div class="mcard-ico">🔄</div><div class="mcard-badge">SRS</div></div>
+        <div class="mcard-ttl">Répétition</div><div class="mcard-sub">Méthode Anki</div>
+      </div>
+      <div class="mcard" onclick="go('phrases')">
+        <div class="mcard-top"><div class="mcard-ico">💬</div><div class="mcard-badge">80+ phrases</div></div>
+        <div class="mcard-ttl">Phrases</div><div class="mcard-sub">Situations réelles</div>
+      </div>
+      <div class="mcard" onclick="go('conj')">
+        <div class="mcard-top"><div class="mcard-ico">📝</div><div class="mcard-badge">30 verbes</div></div>
+        <div class="mcard-ttl">Conjugaison</div><div class="mcard-sub">Présent · Passé · Futur</div>
+      </div>
+      <div class="mcard" onclick="go('alpha')">
+        <div class="mcard-top"><div class="mcard-ico">🔤</div><div class="mcard-badge">33 lettres</div></div>
+        <div class="mcard-ttl">Alphabet</div><div class="mcard-sub">Cyrillique ukrainien</div>
+      </div>
+    </div>
+    <div class="section-title">Statistiques</div>
+    <div class="stats3">
+      <div class="scard"><div class="snum" id="s1">0</div><div class="slbl">Mots appris</div></div>
+      <div class="scard"><div class="snum" id="s2">0</div><div class="slbl">Anki faits</div></div>
+      <div class="scard"><div class="snum" id="s3">0</div><div class="slbl">XP total</div></div>
+    </div>
+  </div>
+
+  <!-- VOCAB -->
+  <div class="page" id="page-vocab">
+    <div class="hrow">
+      <div class="hrow-title">Vocabulaire</div>
+      <div class="hrow-sub"><span id="vkc">0</span> / <span id="vtot"></span> appris</div>
+    </div>
+    <div class="pills" id="vpills"></div>
+    <div class="vlist" id="vgrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="page" id="page-quiz">
+    <div id="qmain">
+      <div class="qprog">
+        <div class="qbar"><div class="qbf" id="qbf" style="width:0%"></div></div>
+        <div class="qnum" id="qn">0 / 10</div>
+        <div class="qscore" id="qsl">0 ✓</div>
+      </div>
+      <div class="qcard">
+        <div class="qbadge" id="qbadge">UA → FR</div>
+        <div class="qq" id="qq">—</div>
+        <div class="qhint" id="qhint"></div>
+      </div>
+      <div class="qopts" id="qopts"></div>
+      <div class="qfb" id="qfb"></div>
+      <button class="qnext-btn" id="qnext" onclick="nextQ()">Question suivante</button>
+    </div>
+    <div class="qres" id="qres" style="display:none">
+      <div class="rsc" id="rsc"></div>
+      <div class="rmsg" id="rmsg"></div>
+      <button class="btn-outline" onclick="startQuiz()">Recommencer</button>
+    </div>
+  </div>
+
+  <!-- ANKI -->
+  <div class="page" id="page-anki">
+    <div class="anki-stats">
+      <div class="ast"><div class="astn" id="an-due">0</div><div class="astl">À réviser</div></div>
+      <div class="ast"><div class="astn" id="an-new">0</div><div class="astl">Nouveaux</div></div>
+      <div class="ast"><div class="astn" id="an-done">0</div><div class="astl">Faits</div></div>
+    </div>
+    <div id="anki-main">
+      <div class="anki-card" id="anki-card" onclick="flipAnki()">
+        <div class="anki-ua" id="af-ua"></div>
+        <div class="anki-tr" id="af-tr"></div>
+        <div class="anki-back" id="anki-back">
+          <div class="anki-fr" id="af-fr"></div>
+          <div class="anki-cat" id="af-cat"></div>
+        </div>
+      </div>
+      <div class="anki-hint" id="anki-hint">Appuyez sur la carte pour révéler</div>
+      <div class="anki-btns" id="anki-btns">
+        <button class="anki-btn again" onclick="rateAnki(0)">Encore<br><span style="font-size:10px;opacity:.6">&lt;1 min</span></button>
+        <button class="anki-btn hard" onclick="rateAnki(1)">Difficile<br><span style="font-size:10px;opacity:.6">1 jour</span></button>
+        <button class="anki-btn good" onclick="rateAnki(2)">Bien<br><span style="font-size:10px;opacity:.6">3 jours</span></button>
+        <button class="anki-btn easy" onclick="rateAnki(3)">Facile<br><span style="font-size:10px;opacity:.6">7 jours</span></button>
+      </div>
+      <div class="anki-queue" id="anki-queue"></div>
+    </div>
+    <div class="anki-done" id="anki-done" style="display:none">
+      <div style="font-size:40px;margin-bottom:12px">✓</div>
+      <h3>Session terminée</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:20px">Revenez demain pour la prochaine révision.</p>
+      <button class="btn-outline" onclick="resetAnki()">Nouvelle session</button>
+    </div>
+  </div>
+
+  <!-- PHRASES -->
+  <div class="page" id="page-phrases">
+    <div class="hrow"><div class="hrow-title">Phrases courantes</div></div>
+    <div class="pills" id="phr-cats"></div>
+    <div class="phr-list" id="phr-grid"></div>
+  </div>
+
+  <!-- CONJ -->
+  <div class="page" id="page-conj">
+    <div class="hrow"><div class="hrow-title">Conjugaison</div></div>
+    <div class="verb-scroll" id="verb-sel"></div>
+    <div class="pills" id="tense-pills"></div>
+    <div class="conj-wrap" id="conj-wrap"></div>
+  </div>
+
+  <!-- ALPHA -->
+  <div class="page" id="page-alpha">
+    <div class="hrow"><div class="hrow-title">Alphabet cyrillique</div></div>
+    <div class="agrid" id="agrid"></div>
+    <div class="adetail" id="adetail">
+      <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:12px">
+        <div class="abig" id="abig"></div>
+        <div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:2px" id="asmall"></div>
+          <div style="font-size:13px;color:var(--acc);font-weight:500" id="asnd"></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px" id="atip"></div>
+        </div>
+      </div>
+      <div id="aexs"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="bottomnav">
+  <button class="bnav-item on" id="bnav-home" onclick="go('home')"><div class="bnav-ico">⌂</div><div class="bnav-lbl">Accueil</div></button>
+  <button class="bnav-item" id="bnav-vocab" onclick="go('vocab')"><div class="bnav-ico">≡</div><div class="bnav-lbl">Vocab</div></button>
+  <button class="bnav-item" id="bnav-quiz" onclick="go('quiz')"><div class="bnav-ico">✦</div><div class="bnav-lbl">Quiz</div></button>
+  <button class="bnav-item" id="bnav-anki" onclick="go('anki')"><div class="bnav-ico">↻</div><div class="bnav-lbl">Répétition</div></button>
+  <button class="bnav-item" id="bnav-phrases" onclick="go('phrases')"><div class="bnav-ico">❝</div><div class="bnav-lbl">Phrases</div></button>
+  <button class="bnav-item" id="bnav-conj" onclick="go('conj')"><div class="bnav-ico">◈</div><div class="bnav-lbl">Conjugaison</div></button>
+  <button class="bnav-item" id="bnav-alpha" onclick="go('alpha')"><div class="bnav-ico">Аа</div><div class="bnav-lbl">Alphabet</div></button>
+</nav>
+</div>
+
+<script>
+const VOCAB=[
+  // Salutations
+  {ua:'привіт',tr:'pryvit',fr:'bonjour / salut',cat:'Salutations',lvl:'a1'},
+  {ua:'дякую',tr:'dyakuyu',fr:'merci',cat:'Salutations',lvl:'a1'},
+  {ua:'будь ласка',tr:'bud laska',fr:'s\'il vous plaît',cat:'Salutations',lvl:'a1'},
+  {ua:'так',tr:'tak',fr:'oui',cat:'Salutations',lvl:'a1'},
+  {ua:'ні',tr:'ni',fr:'non',cat:'Salutations',lvl:'a1'},
+  {ua:'вибачте',tr:'vybachte',fr:'excusez-moi / pardon',cat:'Salutations',lvl:'a1'},
+  {ua:'до побачення',tr:'do pobachennya',fr:'au revoir',cat:'Salutations',lvl:'a1'},
+  {ua:'добрий ранок',tr:'dobryy ranok',fr:'bonjour (matin)',cat:'Salutations',lvl:'a1'},
+  {ua:'добрий день',tr:'dobryy den',fr:'bonjour (journée)',cat:'Salutations',lvl:'a1'},
+  {ua:'добрий вечір',tr:'dobryy vechir',fr:'bonsoir',cat:'Salutations',lvl:'a1'},
+  {ua:'на здоров\'я',tr:'na zdorovya',fr:'à votre santé / de rien',cat:'Salutations',lvl:'a1'},
+  {ua:'як справи',tr:'yak spravy',fr:'comment ça va ?',cat:'Salutations',lvl:'a1'},
+  {ua:'дуже добре',tr:'duzhe dobre',fr:'très bien',cat:'Salutations',lvl:'a1'},
+  {ua:'не погано',tr:'ne pohano',fr:'pas mal',cat:'Salutations',lvl:'a1'},
+  // Pronoms
+  {ua:'я',tr:'ya',fr:'je / moi',cat:'Pronoms',lvl:'a1'},
+  {ua:'ти',tr:'ty',fr:'tu (informel)',cat:'Pronoms',lvl:'a1'},
+  {ua:'він',tr:'vin',fr:'il',cat:'Pronoms',lvl:'a1'},
+  {ua:'вона',tr:'vona',fr:'elle',cat:'Pronoms',lvl:'a1'},
+  {ua:'воно',tr:'vono',fr:'il / elle (neutre)',cat:'Pronoms',lvl:'a1'},
+  {ua:'ми',tr:'my',fr:'nous',cat:'Pronoms',lvl:'a1'},
+  {ua:'ви',tr:'vy',fr:'vous (formel / pluriel)',cat:'Pronoms',lvl:'a1'},
+  {ua:'вони',tr:'vony',fr:'ils / elles',cat:'Pronoms',lvl:'a1'},
+  {ua:'мій / моя',tr:'miy / moya',fr:'mon / ma',cat:'Pronoms',lvl:'a1'},
+  {ua:'твій / твоя',tr:'tviy / tvoya',fr:'ton / ta',cat:'Pronoms',lvl:'a2'},
+  {ua:'наш / наша',tr:'nash / nasha',fr:'notre',cat:'Pronoms',lvl:'a2'},
+  // Chiffres
+  {ua:'нуль',tr:'nul',fr:'zéro',cat:'Chiffres',lvl:'a1'},
+  {ua:'один',tr:'odyn',fr:'un',cat:'Chiffres',lvl:'a1'},
+  {ua:'два',tr:'dva',fr:'deux',cat:'Chiffres',lvl:'a1'},
+  {ua:'три',tr:'try',fr:'trois',cat:'Chiffres',lvl:'a1'},
+  {ua:'чотири',tr:'chotyry',fr:'quatre',cat:'Chiffres',lvl:'a1'},
+  {ua:'п\'ять',tr:'pyat',fr:'cinq',cat:'Chiffres',lvl:'a1'},
+  {ua:'шість',tr:'shist',fr:'six',cat:'Chiffres',lvl:'a1'},
+  {ua:'сім',tr:'sim',fr:'sept',cat:'Chiffres',lvl:'a1'},
+  {ua:'вісім',tr:'visim',fr:'huit',cat:'Chiffres',lvl:'a1'},
+  {ua:'дев\'ять',tr:'devyat',fr:'neuf',cat:'Chiffres',lvl:'a1'},
+  {ua:'десять',tr:'desyat',fr:'dix',cat:'Chiffres',lvl:'a1'},
+  {ua:'двадцять',tr:'dvadtsyat',fr:'vingt',cat:'Chiffres',lvl:'a1'},
+  {ua:'п\'ятдесят',tr:'pyatdesyat',fr:'cinquante',cat:'Chiffres',lvl:'a2'},
+  {ua:'сто',tr:'sto',fr:'cent',cat:'Chiffres',lvl:'a1'},
+  {ua:'тисяча',tr:'tysyacha',fr:'mille',cat:'Chiffres',lvl:'a2'},
+  {ua:'перший',tr:'pershyy',fr:'premier',cat:'Chiffres',lvl:'a2'},
+  {ua:'другий',tr:'druhyy',fr:'deuxième',cat:'Chiffres',lvl:'a2'},
+  // Alimentation
+  {ua:'вода',tr:'voda',fr:'eau',cat:'Alimentation',lvl:'a1'},
+  {ua:'хліб',tr:'khlib',fr:'pain',cat:'Alimentation',lvl:'a1'},
+  {ua:'кава',tr:'kava',fr:'café',cat:'Alimentation',lvl:'a1'},
+  {ua:'чай',tr:'chay',fr:'thé',cat:'Alimentation',lvl:'a1'},
+  {ua:'молоко',tr:'moloko',fr:'lait',cat:'Alimentation',lvl:'a1'},
+  {ua:'м\'ясо',tr:'myaso',fr:'viande',cat:'Alimentation',lvl:'a1'},
+  {ua:'риба',tr:'ryba',fr:'poisson',cat:'Alimentation',lvl:'a1'},
+  {ua:'яйце',tr:'yaytse',fr:'œuf',cat:'Alimentation',lvl:'a1'},
+  {ua:'сир',tr:'syr',fr:'fromage',cat:'Alimentation',lvl:'a1'},
+  {ua:'масло',tr:'maslo',fr:'beurre / huile',cat:'Alimentation',lvl:'a1'},
+  {ua:'цукор',tr:'tsukor',fr:'sucre',cat:'Alimentation',lvl:'a1'},
+  {ua:'сіль',tr:'sil',fr:'sel',cat:'Alimentation',lvl:'a1'},
+  {ua:'рис',tr:'rys',fr:'riz',cat:'Alimentation',lvl:'a1'},
+  {ua:'суп',tr:'sup',fr:'soupe',cat:'Alimentation',lvl:'a1'},
+  {ua:'борщ',tr:'borshch',fr:'bortsch',cat:'Alimentation',lvl:'a1'},
+  {ua:'салат',tr:'salat',fr:'salade',cat:'Alimentation',lvl:'a1'},
+  {ua:'овочі',tr:'ovochi',fr:'légumes',cat:'Alimentation',lvl:'a1'},
+  {ua:'фрукти',tr:'frukty',fr:'fruits',cat:'Alimentation',lvl:'a1'},
+  {ua:'яблуко',tr:'yabluko',fr:'pomme',cat:'Alimentation',lvl:'a1'},
+  {ua:'банан',tr:'banan',fr:'banane',cat:'Alimentation',lvl:'a1'},
+  {ua:'помідор',tr:'pomidor',fr:'tomate',cat:'Alimentation',lvl:'a1'},
+  {ua:'картопля',tr:'kartoplya',fr:'pomme de terre',cat:'Alimentation',lvl:'a1'},
+  {ua:'цибуля',tr:'tsybulya',fr:'oignon',cat:'Alimentation',lvl:'a2'},
+  {ua:'часник',tr:'chasnyk',fr:'ail',cat:'Alimentation',lvl:'a2'},
+  {ua:'вино',tr:'vyno',fr:'vin',cat:'Alimentation',lvl:'a2'},
+  {ua:'пиво',tr:'pyvo',fr:'bière',cat:'Alimentation',lvl:'a2'},
+  // Corps humain
+  {ua:'голова',tr:'holova',fr:'tête',cat:'Corps',lvl:'a1'},
+  {ua:'обличчя',tr:'oblychcha',fr:'visage',cat:'Corps',lvl:'a1'},
+  {ua:'очі',tr:'ochi',fr:'yeux',cat:'Corps',lvl:'a1'},
+  {ua:'вухо',tr:'vukho',fr:'oreille',cat:'Corps',lvl:'a1'},
+  {ua:'ніс',tr:'nis',fr:'nez',cat:'Corps',lvl:'a1'},
+  {ua:'рот',tr:'rot',fr:'bouche',cat:'Corps',lvl:'a1'},
+  {ua:'зуб',tr:'zub',fr:'dent',cat:'Corps',lvl:'a1'},
+  {ua:'рука',tr:'ruka',fr:'main / bras',cat:'Corps',lvl:'a1'},
+  {ua:'нога',tr:'noha',fr:'jambe / pied',cat:'Corps',lvl:'a1'},
+  {ua:'серце',tr:'sertse',fr:'cœur',cat:'Corps',lvl:'a1'},
+  {ua:'спина',tr:'spyna',fr:'dos',cat:'Corps',lvl:'a2'},
+  {ua:'живіт',tr:'zhyvit',fr:'ventre',cat:'Corps',lvl:'a2'},
+  {ua:'шия',tr:'shyya',fr:'cou',cat:'Corps',lvl:'a2'},
+  {ua:'плече',tr:'pleche',fr:'épaule',cat:'Corps',lvl:'a2'},
+  // Lieux
+  {ua:'будинок',tr:'budynok',fr:'maison / immeuble',cat:'Lieux',lvl:'a1'},
+  {ua:'квартира',tr:'kvartyra',fr:'appartement',cat:'Lieux',lvl:'a1'},
+  {ua:'місто',tr:'misto',fr:'ville',cat:'Lieux',lvl:'a1'},
+  {ua:'село',tr:'selo',fr:'village',cat:'Lieux',lvl:'a1'},
+  {ua:'вулиця',tr:'vulitsya',fr:'rue',cat:'Lieux',lvl:'a1'},
+  {ua:'площа',tr:'ploshcha',fr:'place (publique)',cat:'Lieux',lvl:'a1'},
+  {ua:'парк',tr:'park',fr:'parc',cat:'Lieux',lvl:'a1'},
+  {ua:'школа',tr:'shkola',fr:'école',cat:'Lieux',lvl:'a1'},
+  {ua:'університет',tr:'universytet',fr:'université',cat:'Lieux',lvl:'a1'},
+  {ua:'лікарня',tr:'likarnya',fr:'hôpital',cat:'Lieux',lvl:'a1'},
+  {ua:'аптека',tr:'apteka',fr:'pharmacie',cat:'Lieux',lvl:'a1'},
+  {ua:'магазин',tr:'mahazyn',fr:'magasin',cat:'Lieux',lvl:'a1'},
+  {ua:'ринок',tr:'rynok',fr:'marché',cat:'Lieux',lvl:'a1'},
+  {ua:'ресторан',tr:'restoran',fr:'restaurant',cat:'Lieux',lvl:'a1'},
+  {ua:'готель',tr:'hotel',fr:'hôtel',cat:'Lieux',lvl:'a1'},
+  {ua:'банк',tr:'bank',fr:'banque',cat:'Lieux',lvl:'a1'},
+  {ua:'вокзал',tr:'vokzal',fr:'gare',cat:'Lieux',lvl:'a1'},
+  {ua:'аеропорт',tr:'aeroport',fr:'aéroport',cat:'Lieux',lvl:'a2'},
+  {ua:'бібліотека',tr:'biblioteka',fr:'bibliothèque',cat:'Lieux',lvl:'a2'},
+  {ua:'музей',tr:'muzey',fr:'musée',cat:'Lieux',lvl:'a2'},
+  {ua:'театр',tr:'teatr',fr:'théâtre',cat:'Lieux',lvl:'a2'},
+  {ua:'церква',tr:'tserkva',fr:'église',cat:'Lieux',lvl:'a2'},
+  // Transport
+  {ua:'автобус',tr:'avtobus',fr:'bus',cat:'Transport',lvl:'a1'},
+  {ua:'метро',tr:'metro',fr:'métro',cat:'Transport',lvl:'a1'},
+  {ua:'таксі',tr:'taksi',fr:'taxi',cat:'Transport',lvl:'a1'},
+  {ua:'поїзд',tr:'poyizd',fr:'train',cat:'Transport',lvl:'a1'},
+  {ua:'літак',tr:'litak',fr:'avion',cat:'Transport',lvl:'a1'},
+  {ua:'машина',tr:'mashyna',fr:'voiture',cat:'Transport',lvl:'a1'},
+  {ua:'велосипед',tr:'velosyped',fr:'vélo',cat:'Transport',lvl:'a1'},
+  {ua:'корабель',tr:'korabel',fr:'bateau',cat:'Transport',lvl:'a2'},
+  {ua:'квиток',tr:'kvytok',fr:'billet / ticket',cat:'Transport',lvl:'a2'},
+  {ua:'зупинка',tr:'zupynka',fr:'arrêt (bus)',cat:'Transport',lvl:'a2'},
+  // Temps
+  {ua:'сьогодні',tr:'sohodni',fr:'aujourd\'hui',cat:'Temps',lvl:'a1'},
+  {ua:'завтра',tr:'zavtra',fr:'demain',cat:'Temps',lvl:'a1'},
+  {ua:'вчора',tr:'vchora',fr:'hier',cat:'Temps',lvl:'a1'},
+  {ua:'зараз',tr:'zaraz',fr:'maintenant',cat:'Temps',lvl:'a1'},
+  {ua:'потім',tr:'potim',fr:'ensuite / après',cat:'Temps',lvl:'a1'},
+  {ua:'раніше',tr:'ranishe',fr:'avant / auparavant',cat:'Temps',lvl:'a2'},
+  {ua:'завжди',tr:'zavzhdy',fr:'toujours',cat:'Temps',lvl:'a1'},
+  {ua:'ніколи',tr:'nikoly',fr:'jamais',cat:'Temps',lvl:'a1'},
+  {ua:'іноді',tr:'inodi',fr:'parfois',cat:'Temps',lvl:'a2'},
+  {ua:'часто',tr:'chasto',fr:'souvent',cat:'Temps',lvl:'a2'},
+  {ua:'рідко',tr:'ridko',fr:'rarement',cat:'Temps',lvl:'a2'},
+  {ua:'хвилина',tr:'khvylyna',fr:'minute',cat:'Temps',lvl:'a1'},
+  {ua:'година',tr:'hodyna',fr:'heure',cat:'Temps',lvl:'a1'},
+  {ua:'день',tr:'den',fr:'jour',cat:'Temps',lvl:'a1'},
+  {ua:'тиждень',tr:'tyzhen',fr:'semaine',cat:'Temps',lvl:'a1'},
+  {ua:'місяць',tr:'misyats',fr:'mois',cat:'Temps',lvl:'a1'},
+  {ua:'рік',tr:'rik',fr:'année',cat:'Temps',lvl:'a1'},
+  {ua:'понеділок',tr:'ponedilok',fr:'lundi',cat:'Temps',lvl:'a2'},
+  {ua:'вівторок',tr:'vivtorok',fr:'mardi',cat:'Temps',lvl:'a2'},
+  {ua:'середа',tr:'sereda',fr:'mercredi',cat:'Temps',lvl:'a2'},
+  {ua:'четвер',tr:'chetver',fr:'jeudi',cat:'Temps',lvl:'a2'},
+  {ua:'п\'ятниця',tr:'pyatnitsya',fr:'vendredi',cat:'Temps',lvl:'a2'},
+  {ua:'субота',tr:'subota',fr:'samedi',cat:'Temps',lvl:'a2'},
+  {ua:'неділя',tr:'nedilya',fr:'dimanche',cat:'Temps',lvl:'a2'},
+  {ua:'весна',tr:'vesna',fr:'printemps',cat:'Temps',lvl:'a2'},
+  {ua:'літо',tr:'lito',fr:'été',cat:'Temps',lvl:'a2'},
+  {ua:'осінь',tr:'osin',fr:'automne',cat:'Temps',lvl:'a2'},
+  {ua:'зима',tr:'zyma',fr:'hiver',cat:'Temps',lvl:'a2'},
+  // Famille
+  {ua:'мати',tr:'maty',fr:'mère',cat:'Famille',lvl:'a1'},
+  {ua:'батько',tr:'batko',fr:'père',cat:'Famille',lvl:'a1'},
+  {ua:'брат',tr:'brat',fr:'frère',cat:'Famille',lvl:'a1'},
+  {ua:'сестра',tr:'sestra',fr:'sœur',cat:'Famille',lvl:'a1'},
+  {ua:'дитина',tr:'dytyna',fr:'enfant',cat:'Famille',lvl:'a1'},
+  {ua:'син',tr:'syn',fr:'fils',cat:'Famille',lvl:'a1'},
+  {ua:'дочка',tr:'dochka',fr:'fille',cat:'Famille',lvl:'a1'},
+  {ua:'дідусь',tr:'didus',fr:'grand-père',cat:'Famille',lvl:'a1'},
+  {ua:'бабуся',tr:'babusya',fr:'grand-mère',cat:'Famille',lvl:'a1'},
+  {ua:'дядько',tr:'dyadko',fr:'oncle',cat:'Famille',lvl:'a2'},
+  {ua:'тітка',tr:'titka',fr:'tante',cat:'Famille',lvl:'a2'},
+  {ua:'дружина',tr:'druzhyna',fr:'femme (épouse)',cat:'Famille',lvl:'a2'},
+  {ua:'чоловік',tr:'cholovik',fr:'mari',cat:'Famille',lvl:'a2'},
+  {ua:'друг',tr:'druh',fr:'ami (masc.)',cat:'Famille',lvl:'a1'},
+  {ua:'подруга',tr:'podruga',fr:'amie (fém.)',cat:'Famille',lvl:'a1'},
+  {ua:'сусід',tr:'susid',fr:'voisin',cat:'Famille',lvl:'a2'},
+  {ua:'колега',tr:'kolega',fr:'collègue',cat:'Famille',lvl:'a2'},
+  // Adjectifs
+  {ua:'великий',tr:'velykyy',fr:'grand',cat:'Adjectifs',lvl:'a1'},
+  {ua:'маленький',tr:'malenkiy',fr:'petit',cat:'Adjectifs',lvl:'a1'},
+  {ua:'гарний',tr:'harnyy',fr:'beau',cat:'Adjectifs',lvl:'a1'},
+  {ua:'поганий',tr:'pohanyy',fr:'mauvais / laid',cat:'Adjectifs',lvl:'a1'},
+  {ua:'добрий',tr:'dobryy',fr:'bon / gentil',cat:'Adjectifs',lvl:'a1'},
+  {ua:'злий',tr:'zlyy',fr:'méchant',cat:'Adjectifs',lvl:'a1'},
+  {ua:'новий',tr:'novyy',fr:'nouveau',cat:'Adjectifs',lvl:'a1'},
+  {ua:'старий',tr:'staryy',fr:'vieux / ancien',cat:'Adjectifs',lvl:'a1'},
+  {ua:'молодий',tr:'molodyy',fr:'jeune',cat:'Adjectifs',lvl:'a1'},
+  {ua:'швидкий',tr:'shvydkyy',fr:'rapide',cat:'Adjectifs',lvl:'a2'},
+  {ua:'повільний',tr:'povilnyy',fr:'lent',cat:'Adjectifs',lvl:'a2'},
+  {ua:'сильний',tr:'sylnyy',fr:'fort / puissant',cat:'Adjectifs',lvl:'a2'},
+  {ua:'слабкий',tr:'slabkyy',fr:'faible',cat:'Adjectifs',lvl:'a2'},
+  {ua:'дорогий',tr:'dorohy',fr:'cher / précieux',cat:'Adjectifs',lvl:'a2'},
+  {ua:'дешевий',tr:'deshevyy',fr:'bon marché',cat:'Adjectifs',lvl:'a2'},
+  {ua:'важкий',tr:'vazhkyy',fr:'lourd / difficile',cat:'Adjectifs',lvl:'a2'},
+  {ua:'легкий',tr:'lehkyy',fr:'léger / facile',cat:'Adjectifs',lvl:'a2'},
+  {ua:'цікавий',tr:'tsikavyy',fr:'intéressant',cat:'Adjectifs',lvl:'a2'},
+  {ua:'нудний',tr:'nudnyy',fr:'ennuyeux',cat:'Adjectifs',lvl:'a2'},
+  {ua:'важливий',tr:'vazhlyvyy',fr:'important',cat:'Adjectifs',lvl:'b1'},
+  {ua:'складний',tr:'skladnyy',fr:'complexe',cat:'Adjectifs',lvl:'b1'},
+  {ua:'простий',tr:'prostyy',fr:'simple',cat:'Adjectifs',lvl:'b1'},
+  {ua:'правильний',tr:'pravylnyy',fr:'correct',cat:'Adjectifs',lvl:'b1'},
+  {ua:'неправильний',tr:'nepravylnyy',fr:'incorrect',cat:'Adjectifs',lvl:'b1'},
+  // Questions
+  {ua:'де',tr:'de',fr:'où',cat:'Questions',lvl:'a1'},
+  {ua:'коли',tr:'koly',fr:'quand',cat:'Questions',lvl:'a1'},
+  {ua:'чому',tr:'chomu',fr:'pourquoi',cat:'Questions',lvl:'a1'},
+  {ua:'як',tr:'yak',fr:'comment',cat:'Questions',lvl:'a1'},
+  {ua:'скільки',tr:'skilky',fr:'combien',cat:'Questions',lvl:'a1'},
+  {ua:'хто',tr:'khto',fr:'qui',cat:'Questions',lvl:'a1'},
+  {ua:'що',tr:'shcho',fr:'quoi / que',cat:'Questions',lvl:'a1'},
+  {ua:'який',tr:'yakyy',fr:'quel / lequel',cat:'Questions',lvl:'a1'},
+  {ua:'чи',tr:'chy',fr:'est-ce que (oui/non)',cat:'Questions',lvl:'a1'},
+  {ua:'звідки',tr:'zvidky',fr:'d\'où',cat:'Questions',lvl:'a2'},
+  {ua:'куди',tr:'kudy',fr:'vers où',cat:'Questions',lvl:'a2'},
+  // B1-B2
+  {ua:'свобода',tr:'svoboda',fr:'liberté',cat:'B1–B2',lvl:'b1'},
+  {ua:'суспільство',tr:'suspilstvo',fr:'société',cat:'B1–B2',lvl:'b1'},
+  {ua:'освіта',tr:'osvita',fr:'éducation',cat:'B1–B2',lvl:'b1'},
+  {ua:'охорона здоров\'я',tr:'okhorona zdorovya',fr:'santé publique',cat:'B1–B2',lvl:'b1'},
+  {ua:'закон',tr:'zakon',fr:'loi',cat:'B1–B2',lvl:'b1'},
+  {ua:'уряд',tr:'uryad',fr:'gouvernement',cat:'B1–B2',lvl:'b1'},
+  {ua:'технологія',tr:'tekhnolohiya',fr:'technologie',cat:'B1–B2',lvl:'b1'},
+  {ua:'економіка',tr:'ekonomika',fr:'économie',cat:'B1–B2',lvl:'b1'},
+  {ua:'культура',tr:'kultura',fr:'culture',cat:'B1–B2',lvl:'b1'},
+  {ua:'мистецтво',tr:'mystetstvo',fr:'art',cat:'B1–B2',lvl:'b1'},
+  {ua:'наука',tr:'nauka',fr:'science',cat:'B1–B2',lvl:'b1'},
+  {ua:'дослідження',tr:'doslidzhennya',fr:'recherche',cat:'B1–B2',lvl:'b2'},
+  {ua:'підприємство',tr:'pidpryyemstvo',fr:'entreprise',cat:'B1–B2',lvl:'b2'},
+  {ua:'навколишнє середовище',tr:'navkolyshnye seredovyshche',fr:'environnement',cat:'B1–B2',lvl:'b2'},
+  {ua:'зміна клімату',tr:'zmina klimatu',fr:'changement climatique',cat:'B1–B2',lvl:'b2'},
+  {ua:'сталий розвиток',tr:'staly rozvytok',fr:'développement durable',cat:'B1–B2',lvl:'b2'},
+  {ua:'права людини',tr:'prava lyudyny',fr:'droits de l\'homme',cat:'B1–B2',lvl:'b2'},
+  {ua:'демократія',tr:'demokratiya',fr:'démocratie',cat:'B1–B2',lvl:'b2'},
+  {ua:'глобалізація',tr:'hlobalizatsiya',fr:'mondialisation',cat:'B1–B2',lvl:'b2'},
+  {ua:'нерівність',tr:'nerivnist',fr:'inégalité',cat:'B1–B2',lvl:'b2'},
+];
+
+const PHRASES=[
+  {ua:'Мене звуть ...',tr:'Mene zvut ...',fr:'Je m\'appelle ...',cat:'Se présenter',note:'Lit. "On m\'appelle". Plus courant que "Я — ..."',lvl:'a1'},
+  {ua:'Скільки вам років?',tr:'Skilky vam rokiv?',fr:'Quel âge avez-vous ?',cat:'Se présenter',note:'Informel : скільки тобі років?',lvl:'a1'},
+  {ua:'Я з Франції',tr:'Ya z Frantsiyi',fr:'Je viens de France',cat:'Se présenter',note:'"з" = "de" (origine)',lvl:'a1'},
+  {ua:'Я вчу українську',tr:'Ya vchu ukrayinsku',fr:'J\'apprends l\'ukrainien',cat:'Se présenter',note:'Excellent brise-glace !',lvl:'a1'},
+  {ua:'Приємно познайомитися',tr:'Pryyemno poznayomytysya',fr:'Enchanté(e)',cat:'Se présenter',note:'À dire en serrant la main',lvl:'a1'},
+  {ua:'Де знаходиться ...?',tr:'De znakhodytsia ...?',fr:'Où se trouve ... ?',cat:'Se repérer',note:'Ex. : Де знаходиться вокзал?',lvl:'a1'},
+  {ua:'Поверніть ліворуч / праворуч',tr:'Povernitʼ livoruch / pravoruch',fr:'Tournez à gauche / droite',cat:'Se repérer',note:'Pravouch = droite, Livoruch = gauche',lvl:'a2'},
+  {ua:'Ідіть прямо',tr:'Iditʼ pryamo',fr:'Allez tout droit',cat:'Se repérer',note:'Pour donner une direction',lvl:'a2'},
+  {ua:'Як дістатися до ...?',tr:'Yak distatysya do ...?',fr:'Comment aller à ... ?',cat:'Se repérer',note:'Très utile en voyage',lvl:'a2'},
+  {ua:'Скільки це коштує?',tr:'Skilky tse koshtuye?',fr:'Combien ça coûte ?',cat:'Commerce',note:'Question de base pour tout achat',lvl:'a1'},
+  {ua:'Я хочу це купити',tr:'Ya khochu tse kupyty',fr:'Je veux acheter ceci',cat:'Commerce',note:'Montrez l\'objet pour plus de clarté',lvl:'a1'},
+  {ua:'Чи є у вас ...?',tr:'Chy ye u vas ...?',fr:'Avez-vous ... ?',cat:'Commerce',note:'Utile en magasin ou restaurant',lvl:'a2'},
+  {ua:'Можна мені ..., будь ласка?',tr:'Mozhna meni ..., bud laska?',fr:'Puis-je avoir ... ?',cat:'Commerce',note:'"Можна" = "est-il possible"',lvl:'a2'},
+  {ua:'Принесіть рахунок, будь ласка',tr:'Prynositʼ rakhunok, bud laska',fr:'L\'addition, s\'il vous plaît',cat:'Restaurant',note:'Au restaurant, à la fin du repas',lvl:'a2'},
+  {ua:'Я — вегетаріанець / вегетаріанка',tr:'Ya — vehetarianets / vehetarianka',fr:'Je suis végétarien(ne)',cat:'Restaurant',note:'Masc. / Fém.',lvl:'a2'},
+  {ua:'Що ви рекомендуєте?',tr:'Shcho vy rekomenduete?',fr:'Que recommandez-vous ?',cat:'Restaurant',note:'Pour demander un conseil',lvl:'a2'},
+  {ua:'Я алергічний на ...',tr:'Ya alerhichnyy na ...',fr:'Je suis allergique à ...',cat:'Restaurant',note:'Fém. : алергічна',lvl:'b1'},
+  {ua:'Мені погано',tr:'Meni pohano',fr:'Je ne me sens pas bien',cat:'Santé',note:'Pour signaler un malaise',lvl:'a1'},
+  {ua:'Викличте швидку допомогу',tr:'Vyklychte shvydku dopomohu',fr:'Appelez une ambulance',cat:'Santé',note:'Urgence absolue',lvl:'a1'},
+  {ua:'Де найближча аптека?',tr:'De nayblyzhcha apteka?',fr:'Où est la pharmacie la plus proche ?',cat:'Santé',note:'Utile en cas de besoin',lvl:'a2'},
+  {ua:'У мене болить голова',tr:'U mene bolyt holova',fr:'J\'ai mal à la tête',cat:'Santé',note:'Remplacez "голова" par toute partie du corps',lvl:'a2'},
+  {ua:'Я не розумію',tr:'Ya ne rozumiyu',fr:'Je ne comprends pas',cat:'Communication',note:'La phrase la plus utile pour un débutant',lvl:'a1'},
+  {ua:'Говоріть повільніше, будь ласка',tr:'Hovoritʼ povilnishe, bud laska',fr:'Parlez plus lentement, s\'il vous plaît',cat:'Communication',note:'Indispensable au début',lvl:'a1'},
+  {ua:'Як це буде по-українськи?',tr:'Yak tse bude po-ukrayinsky?',fr:'Comment dit-on ça en ukrainien ?',cat:'Communication',note:'La clé de tout apprenant !',lvl:'a2'},
+  {ua:'Повторіть, будь ласка',tr:'Povtoritʼ, bud laska',fr:'Répétez, s\'il vous plaît',cat:'Communication',note:'En classe ou conversation',lvl:'a1'},
+  {ua:'Напишіть це, будь ласка',tr:'Napyshitʼ tse, bud laska',fr:'Écrivez cela, s\'il vous plaît',cat:'Communication',note:'Pour mieux comprendre',lvl:'a2'},
+  {ua:'Я думаю, що...',tr:'Ya dumayu, shcho...',fr:'Je pense que...',cat:'Opinions',note:'Introduit une opinion',lvl:'b1'},
+  {ua:'На мою думку...',tr:'Na moyu dumku...',fr:'À mon avis...',cat:'Opinions',note:'Registre soutenu',lvl:'b1'},
+  {ua:'Я згоден / згодна',tr:'Ya zhoden / zhodna',fr:'Je suis d\'accord',cat:'Opinions',note:'Masc. / Fém.',lvl:'b1'},
+  {ua:'Я не згоден / не згодна',tr:'Ya ne zhoden / ne zhodna',fr:'Je ne suis pas d\'accord',cat:'Opinions',note:'Pour exprimer un désaccord poliment',lvl:'b1'},
+  {ua:'Це залежить від...',tr:'Tse zalezhyt vid...',fr:'Cela dépend de...',cat:'Opinions',note:'Pour nuancer',lvl:'b2'},
+  {ua:'З одного боку... з іншого боку...',tr:'Z odnoho boku... z inshoho boku...',fr:'D\'un côté... de l\'autre...',cat:'Opinions',note:'Structure pour un argument équilibré',lvl:'b2'},
+];
+
+const VERBS=[
+  {inf:'бути',fr:'être',pres:[{pro:'я',ua:'є / —',tr:'ye'},{pro:'ти',ua:'є / —',tr:'ye'},{pro:'він / вона',ua:'є',tr:'ye'},{pro:'ми',ua:'є / —',tr:'ye'},{pro:'ви',ua:'є / —',tr:'ye'},{pro:'вони',ua:'є',tr:'ye'}],past:[{pro:'він',ua:'був',tr:'buv'},{pro:'вона',ua:'була',tr:'bula'},{pro:'воно',ua:'було',tr:'bulo'},{pro:'вони',ua:'були',tr:'buly'}],fut:[{pro:'я',ua:'буду',tr:'budu'},{pro:'ти',ua:'будеш',tr:'budesh'},{pro:'він / вона',ua:'буде',tr:'bude'},{pro:'ми',ua:'будемо',tr:'budemo'},{pro:'ви',ua:'будете',tr:'budete'},{pro:'вони',ua:'будуть',tr:'budut'}],note:'Au présent, "є" est souvent omis dans la langue parlée.'},
+  {inf:'мати',fr:'avoir',pres:[{pro:'я',ua:'маю',tr:'mayu'},{pro:'ти',ua:'маєш',tr:'mayesh'},{pro:'він / вона',ua:'має',tr:'maye'},{pro:'ми',ua:'маємо',tr:'mayemo'},{pro:'ви',ua:'маєте',tr:'mayete'},{pro:'вони',ua:'мають',tr:'mayut'}],past:[{pro:'він',ua:'мав',tr:'mav'},{pro:'вона',ua:'мала',tr:'mala'},{pro:'воно',ua:'мало',tr:'malo'},{pro:'вони',ua:'мали',tr:'maly'}],fut:[{pro:'я',ua:'матиму',tr:'matymu'},{pro:'ти',ua:'матимеш',tr:'matymesh'},{pro:'він / вона',ua:'матиме',tr:'matyme'},{pro:'ми',ua:'матимемо',tr:'matymemo'},{pro:'ви',ua:'матимете',tr:'matymete'},{pro:'вони',ua:'матимуть',tr:'matymut'}],note:'Souvent remplacé par "у мене є" (chez moi il y a).'},
+  {inf:'говорити',fr:'parler',pres:[{pro:'я',ua:'говорю',tr:'hovoryu'},{pro:'ти',ua:'говориш',tr:'hovorysh'},{pro:'він / вона',ua:'говорить',tr:'hovoryt'},{pro:'ми',ua:'говоримо',tr:'hovorymo'},{pro:'ви',ua:'говорите',tr:'hovoryte'},{pro:'вони',ua:'говорять',tr:'hovoryat'}],past:[{pro:'він',ua:'говорив',tr:'hovoryv'},{pro:'вона',ua:'говорила',tr:'hovoryla'},{pro:'воно',ua:'говорило',tr:'hovorylo'},{pro:'вони',ua:'говорили',tr:'hovoryly'}],fut:[{pro:'я',ua:'буду говорити',tr:'budu hovoryty'},{pro:'ти',ua:'будеш говорити',tr:'budesh hovoryty'},{pro:'він / вона',ua:'буде говорити',tr:'bude hovoryty'},{pro:'ми',ua:'будемо говорити',tr:'budemo hovoryty'},{pro:'ви',ua:'будете говорити',tr:'budete hovoryty'},{pro:'вони',ua:'будуть говорити',tr:'budut hovoryty'}],note:'Terminaisons en -ити très fréquentes en ukrainien.'},
+  {inf:'розуміти',fr:'comprendre',pres:[{pro:'я',ua:'розумію',tr:'rozumiyu'},{pro:'ти',ua:'розумієш',tr:'rozumiyesh'},{pro:'він / вона',ua:'розуміє',tr:'rozumiye'},{pro:'ми',ua:'розуміємо',tr:'rozumiyemo'},{pro:'ви',ua:'розумієте',tr:'rozumiyete'},{pro:'вони',ua:'розуміють',tr:'rozumiyut'}],past:[{pro:'він',ua:'розумів',tr:'rozumiv'},{pro:'вона',ua:'розуміла',tr:'rozumila'},{pro:'воно',ua:'розуміло',tr:'rozumilo'},{pro:'вони',ua:'розуміли',tr:'rozumily'}],fut:[{pro:'я',ua:'буду розуміти',tr:'budu rozumity'},{pro:'ти',ua:'будеш розуміти',tr:'budesh rozumity'},{pro:'він / вона',ua:'буде розуміти',tr:'bude rozumity'},{pro:'ми',ua:'будемо розуміти',tr:'budemo rozumity'},{pro:'ви',ua:'будете розуміти',tr:'budete rozumity'},{pro:'вони',ua:'будуть розуміти',tr:'budut rozumity'}],note:'Verbe clé pour l\'apprentissage. Radical -ум- = "esprit".'},
+  {inf:'іти',fr:'aller (à pied)',pres:[{pro:'я',ua:'іду',tr:'idu'},{pro:'ти',ua:'ідеш',tr:'idesh'},{pro:'він / вона',ua:'іде',tr:'ide'},{pro:'ми',ua:'ідемо',tr:'idemo'},{pro:'ви',ua:'ідете',tr:'idete'},{pro:'вони',ua:'ідуть',tr:'idut'}],past:[{pro:'він',ua:'ішов',tr:'ishov'},{pro:'вона',ua:'ішла',tr:'ishla'},{pro:'воно',ua:'ішло',tr:'ishlo'},{pro:'вони',ua:'ішли',tr:'ishly'}],fut:[{pro:'я',ua:'піду',tr:'pidu'},{pro:'ти',ua:'підеш',tr:'pidesh'},{pro:'він / вона',ua:'піде',tr:'pide'},{pro:'ми',ua:'підемо',tr:'pidemo'},{pro:'ви',ua:'підете',tr:'pidete'},{pro:'вони',ua:'підуть',tr:'pidut'}],note:'Futur perfectif avec le préfixe "пі-". Différent de "їхати" (en véhicule).'},
+  {inf:'їхати',fr:'aller (en véhicule)',pres:[{pro:'я',ua:'їду',tr:'yidu'},{pro:'ти',ua:'їдеш',tr:'yidesh'},{pro:'він / вона',ua:'їде',tr:'yide'},{pro:'ми',ua:'їдемо',tr:'yidemo'},{pro:'ви',ua:'їдете',tr:'yidete'},{pro:'вони',ua:'їдуть',tr:'yidut'}],past:[{pro:'він',ua:'їхав',tr:'yikhav'},{pro:'вона',ua:'їхала',tr:'yikhala'},{pro:'воно',ua:'їхало',tr:'yikhalo'},{pro:'вони',ua:'їхали',tr:'yikhaly'}],fut:[{pro:'я',ua:'буду їхати',tr:'budu yikhaty'},{pro:'ти',ua:'будеш їхати',tr:'budesh yikhaty'},{pro:'він / вона',ua:'буде їхати',tr:'bude yikhaty'},{pro:'ми',ua:'будемо їхати',tr:'budemo yikhaty'},{pro:'ви',ua:'будете їхати',tr:'budete yikhaty'},{pro:'вони',ua:'будуть їхати',tr:'budut yikhaty'}],note:'Mouvement en véhicule (bus, train, voiture). Opposé à "іти" (à pied).'},
+  {inf:'їсти',fr:'manger',pres:[{pro:'я',ua:'їм',tr:'yim'},{pro:'ти',ua:'їси',tr:'yisy'},{pro:'він / вона',ua:'їсть',tr:'yist'},{pro:'ми',ua:'їмо',tr:'yimo'},{pro:'ви',ua:'їсте',tr:'yiste'},{pro:'вони',ua:'їдять',tr:'yidyat'}],past:[{pro:'він',ua:'їв',tr:'yiv'},{pro:'вона',ua:'їла',tr:'yila'},{pro:'воно',ua:'їло',tr:'yilo'},{pro:'вони',ua:'їли',tr:'yily'}],fut:[{pro:'я',ua:'буду їсти',tr:'budu yisty'},{pro:'ти',ua:'будеш їсти',tr:'budesh yisty'},{pro:'він / вона',ua:'буде їсти',tr:'bude yisty'},{pro:'ми',ua:'будемо їсти',tr:'budemo yisty'},{pro:'ви',ua:'будете їсти',tr:'budete yisty'},{pro:'вони',ua:'будуть їсти',tr:'budut yisty'}],note:'Verbe irrégulier avec des formes très variées. À mémoriser absolument.'},
+  {inf:'пити',fr:'boire',pres:[{pro:'я',ua:'п\'ю',tr:'pyu'},{pro:'ти',ua:'п\'єш',tr:'pyesh'},{pro:'він / вона',ua:'п\'є',tr:'pye'},{pro:'ми',ua:'п\'ємо',tr:'pyemo'},{pro:'ви',ua:'п\'єте',tr:'pyete'},{pro:'вони',ua:'п\'ють',tr:'pyut'}],past:[{pro:'він',ua:'пив',tr:'pyv'},{pro:'вона',ua:'пила',tr:'pyla'},{pro:'воно',ua:'пило',tr:'pylo'},{pro:'вони',ua:'пили',tr:'pyly'}],fut:[{pro:'я',ua:'буду пити',tr:'budu pyty'},{pro:'ти',ua:'будеш пити',tr:'budesh pyty'},{pro:'він / вона',ua:'буде пити',tr:'bude pyty'},{pro:'ми',ua:'будемо пити',tr:'budemo pyty'},{pro:'ви',ua:'будете пити',tr:'budete pyty'},{pro:'вони',ua:'будуть пити',tr:'budut pyty'}],note:'Le signe apostrophe indique un son "y" intercalé.'},
+  {inf:'читати',fr:'lire',pres:[{pro:'я',ua:'читаю',tr:'chytayu'},{pro:'ти',ua:'читаєш',tr:'chytayesh'},{pro:'він / вона',ua:'читає',tr:'chytaye'},{pro:'ми',ua:'читаємо',tr:'chytayemo'},{pro:'ви',ua:'читаєте',tr:'chytayete'},{pro:'вони',ua:'читають',tr:'chytayut'}],past:[{pro:'він',ua:'читав',tr:'chytav'},{pro:'вона',ua:'читала',tr:'chytala'},{pro:'воно',ua:'читало',tr:'chytalo'},{pro:'вони',ua:'читали',tr:'chytaly'}],fut:[{pro:'я',ua:'буду читати',tr:'budu chytaty'},{pro:'ти',ua:'будеш читати',tr:'budesh chytaty'},{pro:'він / вона',ua:'буде читати',tr:'bude chytaty'},{pro:'ми',ua:'будемо читати',tr:'budemo chytaty'},{pro:'ви',ua:'будете читати',tr:'budete chytaty'},{pro:'вони',ua:'будуть читати',tr:'budut chytaty'}],note:'Terminaisons en -аю/-аєш très régulières et fréquentes.'},
+  {inf:'писати',fr:'écrire',pres:[{pro:'я',ua:'пишу',tr:'pyshu'},{pro:'ти',ua:'пишеш',tr:'pyshesh'},{pro:'він / вона',ua:'пише',tr:'pyshe'},{pro:'ми',ua:'пишемо',tr:'pyshemo'},{pro:'ви',ua:'пишете',tr:'pyshete'},{pro:'вони',ua:'пишуть',tr:'pyshut'}],past:[{pro:'він',ua:'писав',tr:'pysav'},{pro:'вона',ua:'писала',tr:'pysala'},{pro:'воно',ua:'писало',tr:'pysalo'},{pro:'вони',ua:'писали',tr:'pysaly'}],fut:[{pro:'я',ua:'буду писати',tr:'budu pysaty'},{pro:'ти',ua:'будеш писати',tr:'budesh pysaty'},{pro:'він / вона',ua:'буде писати',tr:'bude pysaty'},{pro:'ми',ua:'будемо писати',tr:'budemo pysaty'},{pro:'ви',ua:'будете писати',tr:'budete pysaty'},{pro:'вони',ua:'будуть писати',tr:'budut pysaty'}],note:'Alternance с → ш au présent (писати → пишу). Fréquent en ukrainien.'},
+  {inf:'знати',fr:'savoir / connaître',pres:[{pro:'я',ua:'знаю',tr:'znayu'},{pro:'ти',ua:'знаєш',tr:'znayesh'},{pro:'він / вона',ua:'знає',tr:'znaye'},{pro:'ми',ua:'знаємо',tr:'znayemo'},{pro:'ви',ua:'знаєте',tr:'znayete'},{pro:'вони',ua:'знають',tr:'znayut'}],past:[{pro:'він',ua:'знав',tr:'znav'},{pro:'вона',ua:'знала',tr:'znala'},{pro:'воно',ua:'знало',tr:'znalo'},{pro:'вони',ua:'знали',tr:'znaly'}],fut:[{pro:'я',ua:'буду знати',tr:'budu znaty'},{pro:'ти',ua:'будеш знати',tr:'budesh znaty'},{pro:'він / вона',ua:'буде знати',tr:'bude znaty'},{pro:'ми',ua:'будемо знати',tr:'budemo znaty'},{pro:'ви',ua:'будете знати',tr:'budete znaty'},{pro:'вони',ua:'будуть знати',tr:'budut znaty'}],note:'Couvre à la fois "savoir" (une info) et "connaître" (une personne/chose).'},
+  {inf:'любити',fr:'aimer',pres:[{pro:'я',ua:'люблю',tr:'lyublyu'},{pro:'ти',ua:'любиш',tr:'lyubysh'},{pro:'він / вона',ua:'любить',tr:'lyubyt'},{pro:'ми',ua:'любимо',tr:'lyubymo'},{pro:'ви',ua:'любите',tr:'lyubyte'},{pro:'вони',ua:'люблять',tr:'lyublyat'}],past:[{pro:'він',ua:'любив',tr:'lyubyv'},{pro:'вона',ua:'любила',tr:'lyubyla'},{pro:'воно',ua:'любило',tr:'lyubylo'},{pro:'вони',ua:'любили',tr:'lyubyly'}],fut:[{pro:'я',ua:'буду любити',tr:'budu lyubyty'},{pro:'ти',ua:'будеш любити',tr:'budesh lyubyty'},{pro:'він / вона',ua:'буде любити',tr:'bude lyubyty'},{pro:'ми',ua:'будемо любити',tr:'budemo lyubyty'},{pro:'ви',ua:'будете любити',tr:'budete lyubyty'},{pro:'вони',ua:'будуть любити',tr:'budut lyubyty'}],note:'Alternance б → бл à la 1re personne du singulier (люблю).'},
+  {inf:'хотіти',fr:'vouloir',pres:[{pro:'я',ua:'хочу',tr:'khochu'},{pro:'ти',ua:'хочеш',tr:'khochesh'},{pro:'він / вона',ua:'хоче',tr:'khoche'},{pro:'ми',ua:'хочемо',tr:'khochemo'},{pro:'ви',ua:'хочете',tr:'khochete'},{pro:'вони',ua:'хочуть',tr:'khochut'}],past:[{pro:'він',ua:'хотів',tr:'khotiv'},{pro:'вона',ua:'хотіла',tr:'khotila'},{pro:'воно',ua:'хотіло',tr:'khotilo'},{pro:'вони',ua:'хотіли',tr:'khotily'}],fut:[{pro:'я',ua:'буду хотіти',tr:'budu khotity'},{pro:'ти',ua:'будеш хотіти',tr:'budesh khotity'},{pro:'він / вона',ua:'буде хотіти',tr:'bude khotity'},{pro:'ми',ua:'будемо хотіти',tr:'budemo khotity'},{pro:'ви',ua:'будете хотіти',tr:'budete khotity'},{pro:'вони',ua:'будуть хотіти',tr:'budut khotity'}],note:'Verbe irrégulier : radical change de "хот-" à "хоч-" au présent.'},
+  {inf:'працювати',fr:'travailler',pres:[{pro:'я',ua:'працюю',tr:'pratsyuyu'},{pro:'ти',ua:'працюєш',tr:'pratsyuyesh'},{pro:'він / вона',ua:'працює',tr:'pratsyuye'},{pro:'ми',ua:'працюємо',tr:'pratsyuyemo'},{pro:'ви',ua:'працюєте',tr:'pratsyuyete'},{pro:'вони',ua:'працюють',tr:'pratsyuyut'}],past:[{pro:'він',ua:'працював',tr:'pratsyuvav'},{pro:'вона',ua:'працювала',tr:'pratsyuvala'},{pro:'воно',ua:'працювало',tr:'pratsyuvalo'},{pro:'вони',ua:'працювали',tr:'pratsyuvaly'}],fut:[{pro:'я',ua:'буду працювати',tr:'budu pratsyuvaty'},{pro:'ти',ua:'будеш працювати',tr:'budesh pratsyuvaty'},{pro:'він / вона',ua:'буде працювати',tr:'bude pratsyuvaty'},{pro:'ми',ua:'будемо працювати',tr:'budemo pratsyuvaty'},{pro:'ви',ua:'будете працювати',tr:'budete pratsyuvaty'},{pro:'вони',ua:'будуть працювати',tr:'budut pratsyuvaty'}],note:'Terminaisons -ювати très fréquentes pour les verbes empruntés.'},
+  {inf:'думати',fr:'penser',pres:[{pro:'я',ua:'думаю',tr:'dumayu'},{pro:'ти',ua:'думаєш',tr:'dumayesh'},{pro:'він / вона',ua:'думає',tr:'dumaye'},{pro:'ми',ua:'думаємо',tr:'dumayemo'},{pro:'ви',ua:'думаєте',tr:'dumayete'},{pro:'вони',ua:'думають',tr:'dumayut'}],past:[{pro:'він',ua:'думав',tr:'dumav'},{pro:'вона',ua:'думала',tr:'dumala'},{pro:'воно',ua:'думало',tr:'dumalo'},{pro:'вони',ua:'думали',tr:'dumaly'}],fut:[{pro:'я',ua:'буду думати',tr:'budu dumaty'},{pro:'ти',ua:'будеш думати',tr:'budesh dumaty'},{pro:'він / вона',ua:'буде думати',tr:'bude dumaty'},{pro:'ми',ua:'будемо думати',tr:'budemo dumaty'},{pro:'ви',ua:'будете думати',tr:'budete dumaty'},{pro:'вони',ua:'будуть думати',tr:'budut dumaty'}],note:'Modèle régulier en -ати. S\'utilise avec "що" (que) pour rapporter une pensée.'},
+  {inf:'жити',fr:'vivre / habiter',pres:[{pro:'я',ua:'живу',tr:'zhyvu'},{pro:'ти',ua:'живеш',tr:'zhyvesh'},{pro:'він / вона',ua:'живе',tr:'zhyve'},{pro:'ми',ua:'живемо',tr:'zhyvemo'},{pro:'ви',ua:'живете',tr:'zhyvete'},{pro:'вони',ua:'живуть',tr:'zhyvut'}],past:[{pro:'він',ua:'жив',tr:'zhyv'},{pro:'вона',ua:'жила',tr:'zhyla'},{pro:'воно',ua:'жило',tr:'zhylo'},{pro:'вони',ua:'жили',tr:'zhyly'}],fut:[{pro:'я',ua:'буду жити',tr:'budu zhyty'},{pro:'ти',ua:'будеш жити',tr:'budesh zhyty'},{pro:'він / вона',ua:'буде жити',tr:'bude zhyty'},{pro:'ми',ua:'будемо жити',tr:'budemo zhyty'},{pro:'ви',ua:'будете жити',tr:'budete zhyty'},{pro:'вони',ua:'будуть жити',tr:'budut zhyty'}],note:'Couvre "vivre" et "habiter". Я живу у Франції = J\'habite en France.'},
+  {inf:'бачити',fr:'voir',pres:[{pro:'я',ua:'бачу',tr:'bachu'},{pro:'ти',ua:'бачиш',tr:'bachysh'},{pro:'він / вона',ua:'бачить',tr:'bachyt'},{pro:'ми',ua:'бачимо',tr:'bachymo'},{pro:'ви',ua:'бачите',tr:'bachyte'},{pro:'вони',ua:'бачать',tr:'bachyat'}],past:[{pro:'він',ua:'бачив',tr:'bachyv'},{pro:'вона',ua:'бачила',tr:'bachyla'},{pro:'воно',ua:'бачило',tr:'bachylo'},{pro:'вони',ua:'бачили',tr:'bachyly'}],fut:[{pro:'я',ua:'буду бачити',tr:'budu bachyty'},{pro:'ти',ua:'будеш бачити',tr:'budesh bachyty'},{pro:'він / вона',ua:'буде бачити',tr:'bude bachyty'},{pro:'ми',ua:'будемо бачити',tr:'budemo bachyty'},{pro:'ви',ua:'будете бачити',tr:'budete bachyty'},{pro:'вони',ua:'будуть бачити',tr:'budut bachyty'}],note:'Verbe de perception. À ne pas confondre з "дивитися" (regarder intentionnellement).'},
+  {inf:'слухати',fr:'écouter',pres:[{pro:'я',ua:'слухаю',tr:'slukhayu'},{pro:'ти',ua:'слухаєш',tr:'slukhayesh'},{pro:'він / вона',ua:'слухає',tr:'slukhaye'},{pro:'ми',ua:'слухаємо',tr:'slukhayemo'},{pro:'ви',ua:'слухаєте',tr:'slukhayete'},{pro:'вони',ua:'слухають',tr:'slukhayut'}],past:[{pro:'він',ua:'слухав',tr:'slukhav'},{pro:'вона',ua:'слухала',tr:'slukhala'},{pro:'воно',ua:'слухало',tr:'slukhalo'},{pro:'вони',ua:'слухали',tr:'slukhaly'}],fut:[{pro:'я',ua:'буду слухати',tr:'budu slukhaty'},{pro:'ти',ua:'будеш слухати',tr:'budesh slukhaty'},{pro:'він / вона',ua:'буде слухати',tr:'bude slukhaty'},{pro:'ми',ua:'будемо слухати',tr:'budemo slukhaty'},{pro:'ви',ua:'будете слухати',tr:'budete slukhaty'},{pro:'вони',ua:'будуть слухати',tr:'budut slukhaty'}],note:'Modèle régulier en -ати. "Слухати музику" = écouter de la musique.'},
+  {inf:'купувати',fr:'acheter',pres:[{pro:'я',ua:'купую',tr:'kupuyu'},{pro:'ти',ua:'купуєш',tr:'kupuyesh'},{pro:'він / вона',ua:'купує',tr:'kupuye'},{pro:'ми',ua:'купуємо',tr:'kupuyemo'},{pro:'ви',ua:'купуєте',tr:'kupuyete'},{pro:'вони',ua:'купують',tr:'kupuyut'}],past:[{pro:'він',ua:'купував',tr:'kupuvav'},{pro:'вона',ua:'купувала',tr:'kupuvala'},{pro:'воно',ua:'купувало',tr:'kupuvalo'},{pro:'вони',ua:'купували',tr:'kupuvaly'}],fut:[{pro:'я',ua:'буду купувати',tr:'budu kupuvaty'},{pro:'ти',ua:'будеш купувати',tr:'budesh kupuvaty'},{pro:'він / вона',ua:'буде купувати',tr:'bude kupuvaty'},{pro:'ми',ua:'будемо купувати',tr:'budemo kupuvaty'},{pro:'ви',ua:'будете купувати',tr:'budete kupuvaty'},{pro:'вони',ua:'будуть купувати',tr:'budut kupuvaty'}],note:'Forme imperfective. Forme perfective : "купити" (un achat ponctuel).'},
+  {inf:'спати',fr:'dormir',pres:[{pro:'я',ua:'сплю',tr:'splyu'},{pro:'ти',ua:'спиш',tr:'spysh'},{pro:'він / вона',ua:'спить',tr:'spyt'},{pro:'ми',ua:'спимо',tr:'spymo'},{pro:'ви',ua:'спите',tr:'spyte'},{pro:'вони',ua:'сплять',tr:'splyat'}],past:[{pro:'він',ua:'спав',tr:'spav'},{pro:'вона',ua:'спала',tr:'spala'},{pro:'воно',ua:'спало',tr:'spalo'},{pro:'вони',ua:'спали',tr:'spaly'}],fut:[{pro:'я',ua:'буду спати',tr:'budu spaty'},{pro:'ти',ua:'будеш спати',tr:'budesh spaty'},{pro:'він / вона',ua:'буде спати',tr:'bude spaty'},{pro:'ми',ua:'будемо спати',tr:'budemo spaty'},{pro:'ви',ua:'будете спати',tr:'budete spaty'},{pro:'вони',ua:'будуть спати',tr:'budut spaty'}],note:'Alternance п → пл à la 1re personne et aux 3e pluriel (сплю, сплять).'},
+  {inf:'допомагати',fr:'aider',pres:[{pro:'я',ua:'допомагаю',tr:'dopomahаyu'},{pro:'ти',ua:'допомагаєш',tr:'dopomahayesh'},{pro:'він / вона',ua:'допомагає',tr:'dopomahaye'},{pro:'ми',ua:'допомагаємо',tr:'dopomahayemo'},{pro:'ви',ua:'допомагаєте',tr:'dopomahayete'},{pro:'вони',ua:'допомагають',tr:'dopomahayut'}],past:[{pro:'він',ua:'допомагав',tr:'dopomahav'},{pro:'вона',ua:'допомагала',tr:'dopomahala'},{pro:'воно',ua:'допомагало',tr:'dopomahalo'},{pro:'вони',ua:'допомагали',tr:'dopomahaly'}],fut:[{pro:'я',ua:'буду допомагати',tr:'budu dopomahaty'},{pro:'ти',ua:'будеш допомагати',tr:'budesh dopomahaty'},{pro:'він / вона',ua:'буде допомагати',tr:'bude dopomahaty'},{pro:'ми',ua:'будемо допомагати',tr:'budemo dopomahaty'},{pro:'ви',ua:'будете допомагати',tr:'budete dopomahaty'},{pro:'вони',ua:'будуть допомагати',tr:'budut dopomahaty'}],note:'Forme imperfective. Perfective : "допомогти". Suit le modèle régulier en -ати.'},
+  {inf:'говорити / казати',fr:'dire',pres:[{pro:'я',ua:'кажу',tr:'kazhu'},{pro:'ти',ua:'кажеш',tr:'kazhesh'},{pro:'він / вона',ua:'каже',tr:'kazhe'},{pro:'ми',ua:'кажемо',tr:'kazhemo'},{pro:'ви',ua:'кажете',tr:'kazhete'},{pro:'вони',ua:'кажуть',tr:'kazhut'}],past:[{pro:'він',ua:'казав',tr:'kazav'},{pro:'вона',ua:'казала',tr:'kazala'},{pro:'воно',ua:'казало',tr:'kazalo'},{pro:'вони',ua:'казали',tr:'kazaly'}],fut:[{pro:'я',ua:'буду казати',tr:'budu kazaty'},{pro:'ти',ua:'будеш казати',tr:'budesh kazaty'},{pro:'він / вона',ua:'буде казати',tr:'bude kazaty'},{pro:'ми',ua:'будемо казати',tr:'budemo kazaty'},{pro:'ви',ua:'будете казати',tr:'budete kazaty'},{pro:'вони',ua:'будуть казати',tr:'budut kazaty'}],note:'Kazaty = dire qqch. Alternance з → ж au présent. Говорити = parler (plus général).'},
+  {inf:'робити',fr:'faire',pres:[{pro:'я',ua:'роблю',tr:'roblyu'},{pro:'ти',ua:'робиш',tr:'robysh'},{pro:'він / вона',ua:'робить',tr:'robyt'},{pro:'ми',ua:'робимо',tr:'robymo'},{pro:'ви',ua:'робите',tr:'robyte'},{pro:'вони',ua:'роблять',tr:'roblyat'}],past:[{pro:'він',ua:'робив',tr:'robyv'},{pro:'вона',ua:'робила',tr:'robyla'},{pro:'воно',ua:'робило',tr:'robylo'},{pro:'вони',ua:'робили',tr:'robyly'}],fut:[{pro:'я',ua:'буду робити',tr:'budu robyty'},{pro:'ти',ua:'будеш робити',tr:'budesh robyty'},{pro:'він / вона',ua:'буде робити',tr:'bude robyty'},{pro:'ми',ua:'будемо робити',tr:'budemo robyty'},{pro:'ви',ua:'будете робити',tr:'budete robyty'},{pro:'вони',ua:'будуть робити',tr:'budut robyty'}],note:'Alternance б → бл à la 1re sg. et 3e pl. (роблю, роблять). Très fréquent.'},
+  {inf:'знаходитися',fr:'se trouver / être situé',pres:[{pro:'я',ua:'знаходжуся',tr:'znakhodzhuya'},{pro:'ти',ua:'знаходишся',tr:'znakhodyshsya'},{pro:'він / вона',ua:'знаходиться',tr:'znakhodytsya'},{pro:'ми',ua:'знаходимося',tr:'znakhodymosya'},{pro:'ви',ua:'знаходитеся',tr:'znakhodytesya'},{pro:'вони',ua:'знаходяться',tr:'znakhodyatsya'}],past:[{pro:'він',ua:'знаходився',tr:'znakhodyvsya'},{pro:'вона',ua:'знаходилася',tr:'znakhodylasya'},{pro:'воно',ua:'знаходилося',tr:'znakhodylосya'},{pro:'вони',ua:'знаходилися',tr:'znakhodylysya'}],fut:[{pro:'я',ua:'буду знаходитися',tr:'budu znakhodytysya'},{pro:'ти',ua:'будеш знаходитися',tr:'budesh znakhodytysya'},{pro:'він / вона',ua:'буде знаходитися',tr:'bude znakhodytysya'},{pro:'ми',ua:'будемо знаходитися',tr:'budemo znakhodytysya'},{pro:'ви',ua:'будете знаходитися',tr:'budete znakhodytysya'},{pro:'вони',ua:'будуть знаходитися',tr:'budut znakhodytysya'}],note:'Utile pour décrire une localisation. "Де знаходиться...?" = Où se trouve... ?'},
+  {inf:'вчити / вивчати',fr:'apprendre / étudier',pres:[{pro:'я',ua:'вивчаю',tr:'vyvchаyu'},{pro:'ти',ua:'вивчаєш',tr:'vyvchayesh'},{pro:'він / вона',ua:'вивчає',tr:'vyvchaye'},{pro:'ми',ua:'вивчаємо',tr:'vyvchayemo'},{pro:'ви',ua:'вивчаєте',tr:'vyvchayete'},{pro:'вони',ua:'вивчають',tr:'vyvchayut'}],past:[{pro:'він',ua:'вивчав',tr:'vyvchav'},{pro:'вона',ua:'вивчала',tr:'vyvchala'},{pro:'воно',ua:'вивчало',tr:'vyvchalo'},{pro:'вони',ua:'вивчали',tr:'vyvchaly'}],fut:[{pro:'я',ua:'буду вивчати',tr:'budu vyvchaty'},{pro:'ти',ua:'будеш вивчати',tr:'budesh vyvchaty'},{pro:'він / вона',ua:'буде вивчати',tr:'bude vyvchaty'},{pro:'ми',ua:'будемо вивчати',tr:'budemo vyvchaty'},{pro:'ви',ua:'будете вивчати',tr:'budete vyvchaty'},{pro:'вони',ua:'будуть вивчати',tr:'budut vyvchaty'}],note:'Вивчати = étudier en profondeur. Вчити = apprendre par cœur, enseigner.'},
+  {inf:'могти',fr:'pouvoir',pres:[{pro:'я',ua:'можу',tr:'mozhu'},{pro:'ти',ua:'можеш',tr:'mozhesh'},{pro:'він / вона',ua:'може',tr:'mozhe'},{pro:'ми',ua:'можемо',tr:'mozhemo'},{pro:'ви',ua:'можете',tr:'mozhete'},{pro:'вони',ua:'можуть',tr:'mozhut'}],past:[{pro:'він',ua:'міг',tr:'mih'},{pro:'вона',ua:'могла',tr:'mohla'},{pro:'воно',ua:'могло',tr:'mohlo'},{pro:'вони',ua:'могли',tr:'mohly'}],fut:[{pro:'я',ua:'буду могти',tr:'budu mohty'},{pro:'ти',ua:'будеш могти',tr:'budesh mohty'},{pro:'він / вона',ua:'буде могти',tr:'bude mohty'},{pro:'ми',ua:'будемо могти',tr:'budemo mohty'},{pro:'ви',ua:'будете могти',tr:'budete mohty'},{pro:'вони',ua:'будуть могти',tr:'budut mohty'}],note:'Verbe modal irrégulier. Radical г → ж au présent. Міг (masc.) / могла (fém.) au passé.'},
+  {inf:'треба / потрібно',fr:'avoir besoin de / falloir',pres:[{pro:'я',ua:'мені треба',tr:'meni treba'},{pro:'ти',ua:'тобі треба',tr:'tobi treba'},{pro:'він',ua:'йому треба',tr:'yomu treba'},{pro:'вона',ua:'їй треба',tr:'yiy treba'},{pro:'ми',ua:'нам треба',tr:'nam treba'},{pro:'вони',ua:'їм треба',tr:'yim treba'}],past:[{pro:'я (m)',ua:'мені треба було',tr:'meni treba bulo'},{pro:'я (f)',ua:'мені треба було',tr:'meni treba bulo'},{pro:'ми',ua:'нам треба було',tr:'nam treba bulo'},{pro:'вони',ua:'їм треба було',tr:'yim treba bulo'}],fut:[{pro:'я',ua:'мені треба буде',tr:'meni treba bude'},{pro:'ти',ua:'тобі треба буде',tr:'tobi treba bude'},{pro:'він / вона',ua:'йому / їй треба буде',tr:'yomu / yiy treba bude'},{pro:'ми',ua:'нам треба буде',tr:'nam treba bude'},{pro:'ви',ua:'вам треба буде',tr:'vam treba bude'},{pro:'вони',ua:'їм треба буде',tr:'yim treba bude'}],note:'Structure impersonnelle : le sujet est au datif. Meni treba = j\'ai besoin de.'},
+];
+
+const ALPHA=[
+  {l:'А',s:'а',tr:'a',snd:'comme "a" dans "patte"',tip:'Identique au A latin',ex:[{w:'аптека',t:'apteka',f:'pharmacie'},{w:'автобус',t:'avtobus',f:'bus'}]},
+  {l:'Б',s:'б',tr:'b',snd:'comme "b" dans "bonjour"',tip:'Comme le B latin',ex:[{w:'будинок',t:'budynok',f:'maison'},{w:'батько',t:'batko',f:'père'}]},
+  {l:'В',s:'в',tr:'v',snd:'comme "v" dans "vent"',tip:'Comme le V latin',ex:[{w:'вода',t:'voda',f:'eau'},{w:'вулиця',t:'vulitsa',f:'rue'}]},
+  {l:'Г',s:'г',tr:'h',snd:'h aspiré doux',tip:'Différent du Г russe !',ex:[{w:'говорити',t:'hovoryty',f:'parler'},{w:'гарний',t:'harnyy',f:'beau'}]},
+  {l:'Ґ',s:'ґ',tr:'g',snd:'comme "g" dans "gare"',tip:'Unique à l\'ukrainien',ex:[{w:'ґрунт',t:'grunt',f:'sol'}]},
+  {l:'Д',s:'д',tr:'d',snd:'comme "d" dans "dire"',tip:'Comme le D latin',ex:[{w:'дякую',t:'dyakuyu',f:'merci'},{w:'дитина',t:'dytyna',f:'enfant'}]},
+  {l:'Е',s:'е',tr:'e',snd:'comme "é" dans "été"',tip:'Toujours é clair',ex:[{w:'метро',t:'metro',f:'métro'}]},
+  {l:'Є',s:'є',tr:'ye',snd:'ye comme dans "yeux"',tip:'Unique à l\'ukrainien',ex:[{w:'Європа',t:'Yevropa',f:'Europe'}]},
+  {l:'Ж',s:'ж',tr:'zh',snd:'comme "j" dans "jeu"',tip:'Toujours dur',ex:[{w:'жінка',t:'zhinka',f:'femme'}]},
+  {l:'З',s:'з',tr:'z',snd:'comme "z" dans "zéro"',tip:'Comme le Z latin',ex:[{w:'зараз',t:'zaraz',f:'maintenant'}]},
+  {l:'И',s:'и',tr:'y',snd:'y bref, entre i et è',tip:'Voyelle centrale ukrainienne',ex:[{w:'ринок',t:'rynok',f:'marché'}]},
+  {l:'І',s:'і',tr:'i',snd:'comme "i" dans "vie"',tip:'Son i pur',ex:[{w:'іти',t:'ity',f:'aller'}]},
+  {l:'Ї',s:'ї',tr:'yi',snd:'yi — deux sons fusionnés',tip:'Unique à l\'ukrainien',ex:[{w:'їхати',t:'yikhaty',f:'voyager'}]},
+  {l:'Й',s:'й',tr:'y',snd:'y semi-voyelle bref',tip:'Comme dans "boy"',ex:[{w:'мій',t:'miy',f:'mon'}]},
+  {l:'К',s:'к',tr:'k',snd:'comme "k" dans "kilo"',tip:'Non aspiré',ex:[{w:'кава',t:'kava',f:'café'}]},
+  {l:'Л',s:'л',tr:'l',snd:'comme "l" dans "lune"',tip:'L clair, jamais vélaire',ex:[{w:'любити',t:'lyubyty',f:'aimer'}]},
+  {l:'М',s:'м',tr:'m',snd:'comme "m" dans "mère"',tip:'Comme le M latin',ex:[{w:'мати',t:'maty',f:'mère'}]},
+  {l:'Н',s:'н',tr:'n',snd:'comme "n" dans "nuit"',tip:'Comme le N latin',ex:[{w:'ні',t:'ni',f:'non'}]},
+  {l:'О',s:'о',tr:'o',snd:'comme "o" dans "botte"',tip:'Toujours o clair',ex:[{w:'один',t:'odyn',f:'un'}]},
+  {l:'П',s:'п',tr:'p',snd:'comme "p" dans "père"',tip:'Non aspiré',ex:[{w:'привіт',t:'pryvit',f:'bonjour'}]},
+  {l:'Р',s:'р',tr:'r',snd:'r roulé comme en espagnol',tip:'Toujours roulé !',ex:[{w:'рік',t:'rik',f:'an'}]},
+  {l:'С',s:'с',tr:'s',snd:'comme "s" dans "soleil"',tip:'Toujours sourd',ex:[{w:'сестра',t:'sestra',f:'sœur'}]},
+  {l:'Т',s:'т',tr:'t',snd:'comme "t" dans "terre"',tip:'Non aspiré',ex:[{w:'так',t:'tak',f:'oui'}]},
+  {l:'У',s:'у',tr:'u',snd:'comme "ou" dans "fou"',tip:'Son ou pur',ex:[{w:'учень',t:'uchen',f:'élève'}]},
+  {l:'Ф',s:'ф',tr:'f',snd:'comme "f" dans "feu"',tip:'Surtout dans les mots étrangers',ex:[{w:'фрукти',t:'frukty',f:'fruits'}]},
+  {l:'Х',s:'х',tr:'kh',snd:'kh guttural (j espagnol)',tip:'Différent du H français',ex:[{w:'хліб',t:'khlib',f:'pain'}]},
+  {l:'Ц',s:'ц',tr:'ts',snd:'ts comme dans "tsar"',tip:'Toujours ts',ex:[{w:'цукор',t:'tsukor',f:'sucre'}]},
+  {l:'Ч',s:'ч',tr:'ch',snd:'ch comme dans "chat"',tip:'Toujours ch',ex:[{w:'чай',t:'chay',f:'thé'}]},
+  {l:'Ш',s:'ш',tr:'sh',snd:'sh comme dans "show"',tip:'Toujours dur',ex:[{w:'школа',t:'shkola',f:'école'}]},
+  {l:'Щ',s:'щ',tr:'shch',snd:'shch — ш + ч fusionnés',tip:'Son double unique',ex:[{w:'щастя',t:'shchastya',f:'bonheur'}]},
+  {l:'Ь',s:'ь',tr:"'",snd:'Signe mou',tip:'Adoucit la consonne précédente',ex:[{w:'сіль',t:"sil'",f:'sel'}]},
+  {l:'Ю',s:'ю',tr:'yu',snd:'you comme dans "youpi"',tip:'Voyelle composée',ex:[{w:'любити',t:'lyubyty',f:'aimer'}]},
+  {l:'Я',s:'я',tr:'ya',snd:'ya comme dans "yak"',tip:'Voyelle composée',ex:[{w:'я',t:'ya',f:'je'}]},
+];
+
+let known=new Set(),xp=0,ankiSession=[],ankiIdx=0,ankiFlipped=false,ankiDoneToday=0;
+let selCat='Tous',selPhrCat='Tous',selVerb=0,selTense='pres';
+let qCur=0,qArr=[],qCorrect=0,qAns=false;
+const pages=['home','vocab','quiz','anki','phrases','conj','alpha'];
+
+function go(id){
+  pages.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('on',p===id);
+    document.getElementById('bnav-'+p).classList.toggle('on',p===id);
+  });
+  document.querySelector('.content').scrollTop=0;
+  if(id==='quiz')startQuiz();
+  if(id==='anki')initAnki();
+  if(id==='phrases')renderPhrases();
+  if(id==='conj')renderConj();
+  if(id==='alpha')renderAlpha();
+  if(id==='vocab')renderVocab();
+}
+function addXP(n){xp+=n;updateAll();}
+function updateAll(){
+  const kc=known.size;
+  document.getElementById('kc').textContent=kc;
+  document.getElementById('s1').textContent=kc;
+  document.getElementById('s2').textContent=ankiDoneToday;
+  document.getElementById('s3').textContent=xp;
+  document.getElementById('vkc').textContent=kc;
+  document.getElementById('xp-lbl').textContent=xp+' XP';
+  document.getElementById('xp-fill').style.width=Math.min(100,Math.round((xp%300)/3))+'%';
+  document.getElementById('gp').style.width=Math.max(5,Math.round(kc/VOCAB.length*100))+'%';
+}
+function renderVocab(){
+  const cats=['Tous',...new Set(VOCAB.map(v=>v.cat))];
+  document.getElementById('vtot').textContent=VOCAB.length;
+  document.getElementById('vpills').innerHTML=cats.map(c=>`<button class="pill ${c===selCat?'on':''}" onclick="selCat='${c}';renderVocab()">${c}</button>`).join('');
+  const list=selCat==='Tous'?VOCAB:VOCAB.filter(v=>v.cat===selCat);
+  document.getElementById('vgrid').innerHTML=list.map(w=>{
+    const i=VOCAB.indexOf(w),k=known.has(i);
+    return `<div class="wcard ${k?'known':''}" onclick="toggleKnown(${i})">
+      <div class="wleft">
+        <span class="tag tag-${w.lvl}">${w.lvl.toUpperCase()}</span>
+        <div class="wua" style="margin-top:4px">${w.ua}</div>
+        <div class="wtr">${w.tr}</div>
+        <div class="wfr">${w.fr}</div>
+      </div>
+      <div class="wchk">${k?'✓':''}</div>
+    </div>`;
+  }).join('');
+}
+function toggleKnown(i){
+  if(known.has(i))known.delete(i);else{known.add(i);addXP(2);}
+  renderVocab();updateAll();
+}
+function shuffle(a){return[...a].sort(()=>Math.random()-.5);}
+function startQuiz(){
+  qArr=shuffle(VOCAB).slice(0,10);
+  qCur=0;qCorrect=0;qAns=false;
+  document.getElementById('qmain').style.display='block';
+  document.getElementById('qres').style.display='none';
+  renderQ();
+}
+function renderQ(){
+  const q=qArr[qCur];
+  document.getElementById('qbf').style.width=(qCur/10*100)+'%';
+  document.getElementById('qn').textContent=qCur+'/10';
+  document.getElementById('qsl').textContent=qCorrect+' ✓';
+  qAns=false;
+  document.getElementById('qfb').className='qfb';
+  document.getElementById('qnext').className='qnext-btn';
+  const mode=Math.random()>.5?'ua':'fr';
+  document.getElementById('qbadge').textContent=mode==='ua'?'UA → FR':'FR → UA';
+  document.getElementById('qq').textContent=mode==='ua'?q.ua:q.fr;
+  document.getElementById('qhint').textContent=mode==='ua'?q.tr:'';
+  const wrongs=shuffle(VOCAB.filter(v=>v.fr!==q.fr)).slice(0,3);
+  const opts=shuffle([q,...wrongs]);
+  document.getElementById('qopts').innerHTML=opts.map(o=>{
+    const lbl=mode==='ua'?o.fr:o.ua;
+    const isc=o===q;
+    return `<button class="qopt" onclick="selQ(this,${isc},'${q.ua.replace(/'/g,"\\'")}','${q.fr.replace(/'/g,"\\'")}')">${lbl}</button>`;
+  }).join('');
+}
+function selQ(btn,isc,ua,fr){
+  if(qAns)return;qAns=true;
+  document.querySelectorAll('.qopt').forEach(o=>o.disabled=true);
+  const fb=document.getElementById('qfb');
+  if(isc){btn.classList.add('ok');qCorrect++;addXP(5);fb.textContent='Correct — '+ua+' = '+fr;fb.className='qfb show g';}
+  else{btn.classList.add('no');document.querySelectorAll('.qopt').forEach(o=>{if(o.textContent===fr||o.textContent===ua)o.classList.add('ok');});fb.textContent='Incorrect — réponse : '+ua+' = '+fr;fb.className='qfb show b';}
+  document.getElementById('qnext').className='qnext-btn show';
+}
+function nextQ(){
+  qCur++;
+  if(qCur>=10){
+    document.getElementById('qmain').style.display='none';
+    document.getElementById('qres').style.display='block';
+    const p=qCorrect/10;
+    document.getElementById('rsc').innerHTML=qCorrect+'<span>/10</span>';
+    document.getElementById('rmsg').textContent=p>=.8?'Excellent résultat.':p>=.6?'Bon travail.':p>=.4?'Continuez à pratiquer.':'Révisez le vocabulaire et réessayez.';
+  }else renderQ();
+}
+function initAnki(){
+  const pool=VOCAB.filter((_,i)=>!known.has(i));
+  ankiSession=shuffle(pool).slice(0,20).map(w=>({...w,reps:0}));
+  ankiIdx=0;ankiFlipped=false;ankiDoneToday=0;
+  document.getElementById('anki-done').style.display='none';
+  document.getElementById('anki-main').style.display='block';
+  updateAnkiStats();showAnkiCard();
+}
+function updateAnkiStats(){
+  document.getElementById('an-due').textContent=Math.max(0,ankiSession.length-ankiIdx);
+  document.getElementById('an-new').textContent=ankiSession.filter(c=>c.reps===0).length;
+  document.getElementById('an-done').textContent=ankiDoneToday;
+}
+function showAnkiCard(){
+  if(ankiIdx>=ankiSession.length){
+    document.getElementById('anki-main').style.display='none';
+    document.getElementById('anki-done').style.display='block';
+    return;
+  }
+  const c=ankiSession[ankiIdx];
+  ankiFlipped=false;
+  document.getElementById('af-ua').textContent=c.ua;
+  document.getElementById('af-tr').textContent=c.tr;
+  document.getElementById('af-fr').textContent=c.fr;
+  document.getElementById('af-cat').textContent=c.cat+' · '+c.lvl.toUpperCase();
+  document.getElementById('anki-back').className='anki-back';
+  document.getElementById('anki-btns').className='anki-btns';
+  document.getElementById('anki-hint').style.display='block';
+  document.getElementById('anki-queue').textContent=(ankiSession.length-ankiIdx)+' cartes restantes';
+  updateAnkiStats();
+}
+function flipAnki(){
+  if(ankiFlipped)return;
+  ankiFlipped=true;
+  document.getElementById('anki-back').className='anki-back show';
+  document.getElementById('anki-btns').className='anki-btns show';
+  document.getElementById('anki-hint').style.display='none';
+}
+function rateAnki(r){
+  if(!ankiFlipped)return;
+  addXP([0,2,5,10][r]);
+  ankiDoneToday++;
+  if(r===0){const c=ankiSession.splice(ankiIdx,1)[0];ankiSession.splice(Math.min(ankiIdx+3,ankiSession.length),0,c);}
+  else{if(r>=2)known.add(VOCAB.indexOf(ankiSession[ankiIdx]));ankiIdx++;}
+  updateAll();showAnkiCard();
+}
+function resetAnki(){initAnki();}
+function renderPhrases(){
+  const cats=['Tous',...new Set(PHRASES.map(p=>p.cat))];
+  document.getElementById('phr-cats').innerHTML=cats.map(c=>`<button class="pill ${c===selPhrCat?'on':''}" onclick="selPhrCat='${c}';renderPhrases()">${c}</button>`).join('');
+  const list=selPhrCat==='Tous'?PHRASES:PHRASES.filter(p=>p.cat===selPhrCat);
+  document.getElementById('phr-grid').innerHTML=list.map(p=>`<div class="phr-card" onclick="this.classList.toggle('open')">
+    <span class="tag tag-${p.lvl}" style="margin-bottom:8px;display:inline-block">${p.lvl.toUpperCase()}</span>
+    <div class="phr-ua">${p.ua}</div>
+    <div class="phr-tr">${p.tr}</div>
+    <div class="phr-fr">${p.fr}</div>
+    <div class="phr-note">${p.note}</div>
+  </div>`).join('');
+}
+function renderConj(){
+  document.getElementById('verb-sel').innerHTML=VERBS.map((v,i)=>`<button class="vbtn ${i===selVerb?'on':''}" onclick="selVerb=${i};renderConj()">${v.inf}</button>`).join('');
+  const tenses=[{k:'pres',l:'Présent'},{k:'past',l:'Passé'},{k:'fut',l:'Futur'}];
+  document.getElementById('tense-pills').innerHTML=tenses.map(t=>`<button class="pill ${t.k===selTense?'on':''}" onclick="selTense='${t.k}';renderConj()">${t.l}</button>`).join('');
+  const v=VERBS[selVerb],rows=v[selTense];
+  document.getElementById('conj-wrap').innerHTML=`
+    <div class="conj-head"><h3>${v.inf}</h3><span>${v.fr}</span></div>
+    <table class="conj-table"><tbody>
+    ${rows.map(r=>`<tr><td class="cpro">${r.pro}</td><td><div class="cua">${r.ua}</div><div class="ctr">${r.tr}</div></td></tr>`).join('')}
+    </tbody></table>
+    <div class="conj-note">${v.note}</div>`;
+}
+function renderAlpha(){
+  document.getElementById('agrid').innerHTML=ALPHA.map((a,i)=>`<div class="acard" onclick="showLetter(${i})"><div class="aletter">${a.l}</div><div class="atrans">${a.tr}</div></div>`).join('');
+}
+function showLetter(i){
+  document.querySelectorAll('.acard').forEach((c,j)=>c.classList.toggle('sel',j===i));
+  const a=ALPHA[i];
+  document.getElementById('adetail').classList.add('show');
+  document.getElementById('abig').textContent=a.l;
+  document.getElementById('asmall').textContent=a.s+' · '+a.tr;
+  document.getElementById('asnd').textContent=a.snd;
+  document.getElementById('atip').textContent=a.tip;
+  document.getElementById('aexs').innerHTML=a.ex.map(e=>`<div class="aex"><div class="aex-ua">${e.w}</div><div class="aex-tr">${e.t}</div><div class="aex-fr">${e.f}</div></div>`).join('');
+  document.getElementById('adetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+renderVocab();renderAlpha();updateAll();
+</script>
+</body>
+</html>
